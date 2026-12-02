@@ -14,11 +14,29 @@ export class Renderable {
 
 class Renderer {
   private readonly _reconcilerCache = new WeakMap<Node, Reconciler>();
-  private _activeReconciler: Reconciler | null = null;
 
   /**
-   * Proxy that exposes the {@link Tags} view of the currently active
-   * {@link Reconciler}.
+   * Active tag provider - what the {@link tags} proxy delegates to.
+   *
+   * Set by both {@link render} (to the driving {@link Reconciler}) and
+   * {@link withTags} (to any user-supplied provider, e.g. an SSR serializer
+   * or a test double).  Deliberately wider than `Reconciler`: the proxy only
+   * needs the {@link Tags} vocabulary.
+   */
+  private _activeProvider: Tags | null = null;
+
+  /**
+   * Active engine - what {@link getReconciler} returns.
+   *
+   * Only ever set by {@link render} to a real {@link Reconciler}, because it
+   * exposes engine-level capabilities (`build`, `detached`) that a plain tag
+   * provider cannot implement.  Kept separate from {@link _activeProvider} so
+   * installing a non-DOM provider never makes `getReconciler()` lie.
+   */
+  private _activeEngine: Reconciler | null = null;
+
+  /**
+   * Proxy that exposes the {@link Tags} view of the currently active provider.
    *
    * Lets you destructure tag helpers without explicitly calling `getReconciler()`:
    *
@@ -26,11 +44,27 @@ class Renderer {
    * const { div, span, button } = tags
    * ```
    *
-   * Must be used inside a `render()` / `html()` context, same as `getReconciler()`.
+   * Works inside a `render()` context and inside {@link withTags}.  Throws when
+   * no provider is active.
    */
   readonly tags: Tags = new Proxy({} as Tags, {
-    get: (_t, prop) => Reflect.get(this.getReconciler(), prop),
+    get: (_t, prop) => Reflect.get(this._getProvider(), prop),
   });
+
+  /**
+   * @internal - Returns the active tag provider, or throws when none is active.
+   *
+   * Shared assertion for the {@link tags} proxy.  Uses the same error message as
+   * {@link getReconciler} so the two failure modes are indistinguishable to
+   * callers that only need tag helpers.
+   */
+  private _getProvider = (): Tags => {
+    if (!this._activeProvider) {
+      throw new Error('getReconciler() called outside of a render() context.');
+    }
+
+    return this._activeProvider;
+  };
 
   /**
    * Return the {@link Reconciler} that is currently executing inside a
@@ -43,11 +77,39 @@ class Renderer {
    * Throws if called outside a `render()` execution context.
    */
   getReconciler = (): Reconciler => {
-    if (!this._activeReconciler) {
+    if (!this._activeEngine) {
       throw new Error('getReconciler() called outside of a render() context.');
     }
 
-    return this._activeReconciler;
+    return this._activeEngine;
+  };
+
+  /**
+   * Run `fn` with `provider` installed as the active tag provider.
+   *
+   * Enables non-DOM implementations (an SSR serializer, a test double) to serve
+   * the global {@link tags} proxy, so code that resolves tag helpers through
+   * `tags` works outside a {@link render} call - e.g. inside `aeico-ssr`.
+   *
+   * Scope: sets the tag provider **only**.  It does not install an engine, so
+   * {@link getReconciler} keeps throwing inside `fn` unless a `render()` is
+   * already in progress - a plain provider cannot serve `build`/`detached`.
+   *
+   * Stack-safe and exception-safe.  Synchronous only (like {@link render}).
+   *
+   * @param provider - Any {@link Tags} implementation.
+   * @param fn       - Function to run while `provider` is active.
+   * @returns Whatever `fn` returns.
+   */
+  withTags = <T>(provider: Tags, fn: () => T): T => {
+    const prev = this._activeProvider;
+    this._activeProvider = provider;
+
+    try {
+      return fn();
+    } finally {
+      this._activeProvider = prev;
+    }
   };
 
   /**
@@ -133,18 +195,21 @@ class Renderer {
       this._reconcilerCache.set(root, reconciler);
     }
 
-    const prev = this._activeReconciler;
-    this._activeReconciler = reconciler;
+    const prevProvider = this._activeProvider;
+    const prevEngine = this._activeEngine;
+    this._activeProvider = reconciler;
+    this._activeEngine = reconciler;
 
     try {
       reconciler.build(root, () => renderable._cb(reconciler));
     } finally {
-      this._activeReconciler = prev;
+      this._activeProvider = prevProvider;
+      this._activeEngine = prevEngine;
     }
   };
 }
 
-export const { html, render, getReconciler, tags } = new Renderer();
+export const { html, render, getReconciler, tags, withTags } = new Renderer();
 
 /**
  * @internal - Returns the render callback stored inside a {@link Renderable}.
