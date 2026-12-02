@@ -1,4 +1,4 @@
-import { getCallback, type Renderable } from 'aeico-view';
+import { getCallback, withTags, type Renderable, type Tags } from 'aeico-view';
 import { HtmlSerializer } from './html-serializer';
 
 /**
@@ -30,7 +30,14 @@ export function renderHtml(renderable: Renderable): string {
   // separately to avoid DOM dependencies.  The cast bridges the structural
   // gap so the render callback (typed as `(reconciler: Reconciler) => void`)
   // can be driven by the SSR serializer in a Node.js / Edge Runtime context.
-  cb(serializer as unknown as Parameters<typeof cb>[0]);
+  //
+  // `withTags` installs the serializer as the active **tag provider** so the
+  // global `tags` proxy resolves against it too - code that reaches tag helpers
+  // through `import { tags }` behaves identically to the client.  It installs
+  // no engine, so `getReconciler()` remains unavailable (client-only) here.
+  return withTags(serializer as unknown as Tags, () => {
+    cb(serializer as unknown as Parameters<typeof cb>[0]);
 
-  return serializer.toString();
+    return serializer.toString();
+  });
 }

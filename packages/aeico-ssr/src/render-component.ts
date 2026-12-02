@@ -1,4 +1,4 @@
-import { getCallback, type Renderable } from 'aeico-view';
+import { getCallback, withTags, type Renderable, type Tags } from 'aeico-view';
 import type { Props, Prop, Computed, StyleEntry } from 'aeico-element';
 import { PROP_METADATA_KEY, COMPUTED_METADATA_KEY } from 'aeico-element/constants';
 import { HtmlSerializer, escapeAttr } from './html-serializer';
@@ -273,8 +273,11 @@ export function renderToString(
 
   const serializer = new HtmlSerializer();
   const cb = getCallback(renderable);
-  cb(serializer as unknown as Parameters<typeof cb>[0]);
-  const innerHTML = serializer.toString();
+  const innerHTML = withTags(serializer as unknown as Tags, () => {
+    cb(serializer as unknown as Parameters<typeof cb>[0]);
+
+    return serializer.toString();
+  });
 
   const styleTag = extractStyleTag(ComponentClass);
   const useShadow = ComponentClass.useShadowDOM !== false;
@@ -283,8 +286,11 @@ export function renderToString(
   if (slotContent) {
     const slotSerializer = new HtmlSerializer();
     const slotCb = getCallback(slotContent);
-    slotCb(slotSerializer as unknown as Parameters<typeof slotCb>[0]);
-    slotHtml = slotSerializer.toString();
+    slotHtml = withTags(slotSerializer as unknown as Tags, () => {
+      slotCb(slotSerializer as unknown as Parameters<typeof slotCb>[0]);
+
+      return slotSerializer.toString();
+    });
   }
 
   if (useShadow) {
