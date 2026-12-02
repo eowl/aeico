@@ -16,6 +16,7 @@ npm install aeico-view
 | `render(renderable, root)` | Apply a `Renderable` to a DOM node (incremental) |
 | `tags` | Proxy giving access to tag helpers outside a callback |
 | `getReconciler()` | Access the active `Reconciler` inside a `render()` context |
+| `withTags(provider, fn)` | Serve the `tags` proxy from a custom tag provider (SSR / tests) |
 
 ## Reconciler methods
 
@@ -188,9 +189,24 @@ style objects, event handlers, SVG, and custom elements.
 import { tags } from 'aeico-view'
 
 // Access tag helpers without destructuring in a callback.
-// Must be called inside an active render() context.
+// Must be called inside an active render() context (or `withTags`).
 const { div, span } = tags
 ```
+
+## `withTags()` - custom tag provider
+
+```typescript
+import { withTags } from 'aeico-view'
+
+// Run fn with `provider` serving the global `tags` proxy.
+// Used by aeico-ssr to enable `tags` during serialization; useful for tests.
+withTags(provider, () => {
+  // tags.div(…) resolves against provider
+})
+```
+
+Only the tag provider is set - `getReconciler()` still throws inside the callback
+(no engine is installed).  Stack-safe and exception-safe.
 
 ## `getReconciler()` - helper access
 

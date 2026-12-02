@@ -218,9 +218,9 @@ html(({ ul, li }) => {
 
 ## `tags` - destructure outside the callback
 
-`tags` is a proxy that always delegates to the currently active `Reconciler`.  
+`tags` is a proxy that always delegates to the currently active tag provider.  
 Useful when you want to destructure helpers rather than taking them from the callback parameter.  
-Destructure **inside** a `render()` execution - resolving `tags` outside one throws:
+Destructure **inside** an active context - resolving `tags` outside one throws:
 
 ```typescript
 import { html, render, tags } from 'aeico-view';
@@ -232,6 +232,25 @@ render(html(() => {
   });
 }), root);
 ```
+
+### `withTags` - serve `tags` from a custom provider
+
+`withTags(provider, fn)` runs `fn` while `provider` serves the `tags` proxy.  This is
+how `aeico-ssr` makes `import { tags }` work during server-side serialization, and it
+is also handy for test doubles:
+
+```typescript
+import { withTags } from 'aeico-view';
+
+withTags(serializer, () => {
+  // `tags.div(...)` now resolves against `serializer`
+});
+```
+
+`withTags` sets the **tag provider only**.  It does not install a render engine, so
+`getReconciler()` keeps throwing inside `fn` - a plain provider cannot serve the
+engine-only `build()` / `detached()` methods.  The call is stack-safe and restores
+the previous provider on return or throw.
 
 ## `getReconciler()`
 
@@ -296,6 +315,7 @@ render(html(({ div }) => { div({ text: 'shadow content' }); }), shadow);
 | `render` | `(renderable: Renderable, root: Node) => void` | Applies a template to a root node |
 | `tags` | `Tags` (proxy) | Tag view of the active Reconciler |
 | `getReconciler` | `() => Reconciler` | Returns the active Reconciler (throws if none) |
+| `withTags` | `(provider: Tags, fn: () => T) => T` | Runs `fn` with `provider` serving the `tags` proxy (SSR / tests) |
 | `Reconciler` | class | Core cursor-based DOM reconciler (`Tags` superset) |
 | `Tags` | type | Tag vocabulary passed to `html()` callbacks |
 | `TagProps` | type | Prop bag accepted by all tag helpers |
