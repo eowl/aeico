@@ -1,5 +1,15 @@
 # aeico-view Changelog
 
+## Unreleased
+
+### Added
+
+* `withTags(provider, fn)` - runs `fn` with a custom `Tags` implementation serving the global `tags` proxy (stack-safe, exception-safe). Enables non-DOM providers such as SSR serializers and test doubles.
+
+### Changed
+
+* The active tag provider and the active render engine are now tracked separately. `tags` reads the provider; `getReconciler()` reads the engine. `render()` sets both. No behavior change for existing code.
+
 ## [0.2.0] 2026-09-02
 
 * Refactor/aeico view  reconciler proxy by @eowl in [#69](https://github.com/eowl/aeico/pull/69)
