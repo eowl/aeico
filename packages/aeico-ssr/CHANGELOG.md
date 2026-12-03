@@ -1,10 +1,10 @@
 # aeico-ssr Changelog
 
-## Unreleased
-
-### Fixed
+## [0.2.1] 2026-12-03
 
 * The global `tags` proxy now works inside `renderHtml` and `renderToString` (including slot content). Both paths install their serializer as the active tag provider via `aeico-view`'s new `withTags`, so render helpers that resolve tag helpers indirectly no longer throw under SSR.
+
+**Full Changelog**: https://github.com/eowl/aeico/compare/aeico-ssr@0.2.0...aeico-ssr@0.2.1
 
 ## [0.2.0] 2026-09-02
 
