@@ -1,5 +1,5 @@
 import { expect } from '@esm-bundle/chai';
-import { html, render, getReconciler, tags, Renderable } from '../../src/renderer.js';
+import { html, render, getReconciler, tags, withTags, Renderable } from '../../src/renderer.js';
 import Reconciler, { type Tags } from '../../src/reconciler.js';
 
 describe('html()', () => {
@@ -223,5 +223,81 @@ describe('tags', () => {
 
     expect(container.querySelectorAll('li').length).to.equal(2);
     container.remove();
+  });
+});
+
+describe('withTags()', () => {
+  it('serves the tags proxy from the supplied provider', () => {
+    const calls: unknown[] = [];
+    const provider = {
+      div: (...args: unknown[]) => {
+        calls.push(args);
+
+        return undefined;
+      },
+    } as unknown as Tags;
+
+    let resolved: unknown;
+
+    withTags(provider, () => {
+      resolved = tags.div;
+      (tags as any).div({ textContent: 'x' });
+    });
+
+    expect(resolved).to.equal(provider.div);
+    expect(calls.length).to.equal(1);
+  });
+
+  it('does not install an engine - getReconciler() still throws inside withTags', () => {
+    const provider = {} as Tags;
+
+    withTags(provider, () => {
+      expect(() => getReconciler()).to.throw(
+        'getReconciler() called outside of a render() context.',
+      );
+    });
+  });
+
+  it('restores the previous provider after returning', () => {
+    withTags({} as Tags, () => {
+      // inside
+    });
+
+    expect(() => (tags as any).div()).to.throw(
+      'getReconciler() called outside of a render() context.',
+    );
+  });
+
+  it('restores the previous provider after a throw', () => {
+    expect(() =>
+      withTags({} as Tags, () => {
+        throw new Error('boom');
+      }),
+    ).to.throw('boom');
+
+    expect(() => (tags as any).div()).to.throw(
+      'getReconciler() called outside of a render() context.',
+    );
+  });
+
+  it('is stack-safe for nested providers', () => {
+    const outer = { div: () => 'outer' } as unknown as Tags;
+    const inner = { div: () => 'inner' } as unknown as Tags;
+
+    withTags(outer, () => {
+      expect((tags as any).div()).to.equal('outer');
+
+      withTags(inner, () => {
+        expect((tags as any).div()).to.equal('inner');
+      });
+
+      expect((tags as any).div()).to.equal('outer');
+    });
+  });
+
+  it('leaves no provider active after use', () => {
+    withTags({} as Tags, () => {});
+
+    expect(() => (tags as any).span()).to.throw();
   });
 });

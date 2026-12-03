@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { html } from 'aeico-view';
+import { html, tags, getReconciler } from 'aeico-view';
 import { renderHtml } from 'aeico-ssr';
 
 describe('renderHtml', () => {
@@ -18,5 +18,30 @@ describe('renderHtml', () => {
       button({ '@click': () => {}, text: 'go' });
     });
     assert.equal(renderHtml(result), '<button>go</button>');
+  });
+
+  // Contract gap: the global `tags` proxy used to throw under SSR because the
+  // render callback was driven without an active tag provider.  renderHtml now
+  // installs the serializer via `withTags`.
+  test('serves the global `tags` proxy during serialization', () => {
+    const helper = () => tags.div({ textContent: 'hello' });
+    const result = html(() => {
+      helper();
+    });
+    assert.equal(renderHtml(result), '<div>hello</div>');
+  });
+
+  test('does not expose an engine through getReconciler()', () => {
+    let threw = false;
+    const result = html(() => {
+      try {
+        getReconciler();
+      } catch {
+        threw = true;
+      }
+      tags.span({ textContent: 'ok' });
+    });
+    renderHtml(result);
+    assert.equal(threw, true);
   });
 });

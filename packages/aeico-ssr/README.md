@@ -195,6 +195,12 @@ Because `HtmlSerializer` is typed separately from `Reconciler` (to avoid DOM dep
 
 ## SSR constraints
 
+### `tags`
+
+The global `import { tags } from 'aeico-view'` proxy works inside `renderHtml` and `renderToString` - both install the serializer as the active tag provider via `withTags`. This means render helpers that reach tag helpers indirectly (partials, theme overrides) behave identically on the client and during SSR.
+
+`getReconciler()` remains **client-only**: SSR installs a tag provider but no render engine, so calling `getReconciler()` inside an SSR render throws. Use the callback parameter `t` / the `tags` proxy instead.
+
 `renderToString` constructs a **plain render context** via `Object.create(ComponentClass.prototype)` and assigns props directly - it never calls `new ComponentClass()`. As a result, **lifecycle methods do not run during SSR**. The table below shows what this means in practice:
 
 | Lifecycle | Runs in SSR? | Notes |

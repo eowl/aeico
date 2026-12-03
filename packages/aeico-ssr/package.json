@@ -1,6 +1,6 @@
 {
   "name": "aeico-ssr",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Server-side rendering for Aeico - renderHtml() and renderToString()",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -48,7 +48,7 @@
     "directory": "packages/aeico-ssr"
   },
   "peerDependencies": {
-    "aeico-view": "^0.2.0",
+    "aeico-view": "^0.3.0",
     "aeico-element": "^0.2.0"
   },
   "peerDependenciesMeta": {
@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "aeico-element": "^0.2.0",
-    "aeico-view": "^0.2.0",
+    "aeico-view": "^0.3.0",
     "typescript": "^5.7.3"
   }
 }

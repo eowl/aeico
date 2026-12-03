@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { html } from 'aeico-view';
+import { html, tags } from 'aeico-view';
 import { renderToString } from 'aeico-ssr';
 import 'aeico-ssr/shim';
 
@@ -117,6 +117,31 @@ describe('renderToString', () => {
     customElements.define('bool-el', BoolEl as any);
     const out = renderToString(BoolEl as any, { active: 'true' });
     assert.equal(out, '<bool-el active><span>true</span></bool-el>');
+  });
+
+  test('supports module-level `tags` inside render() via withTags', () => {
+    class TagsEl {
+      static props = {};
+      static useShadowDOM = false;
+      render() {
+        return html(() => { tags.span({ textContent: 'via-tags' }); });
+      }
+    }
+    customElements.define('tags-el', TagsEl as any);
+    const out = renderToString(TagsEl as any);
+    assert.equal(out, '<tags-el><span>via-tags</span></tags-el>');
+  });
+
+  test('supports module-level `tags` inside slot content', () => {
+    class SlotHost {
+      static props = {};
+      static useShadowDOM = false;
+      render() { return html(({ p }: any) => { p({ text: 'host' }); }); }
+    }
+    customElements.define('slot-host', SlotHost as any);
+    const slot = html(() => { tags.a({ href: '/x', text: 'link' }); });
+    const out = renderToString(SlotHost as any, {}, slot);
+    assert.equal(out, '<slot-host><p>host</p><a href="/x">link</a></slot-host>');
   });
 
   test('reflect: false prop is not included in host attributes', () => {
