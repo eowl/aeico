@@ -1,6 +1,8 @@
 # aeico-view Changelog
 
-## Unreleased
+## [0.3.0] 2026-12-03
+
+* fix: support the global `tags` proxy under SSR by @eowl in [#72](https://github.com/eowl/aeico/pull/72)
 
 ### Added
 
@@ -9,6 +11,8 @@
 ### Changed
 
 * The active tag provider and the active render engine are now tracked separately. `tags` reads the provider; `getReconciler()` reads the engine. `render()` sets both. No behavior change for existing code.
+
+**Full Changelog**: https://github.com/eowl/aeico/compare/aeico-view@0.2.0...aeico-view@0.3.0
 
 ## [0.2.0] 2026-09-02
 
