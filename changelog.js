@@ -31,13 +31,13 @@ for (let i = 0; i < args.length; i++) {
   if (arg === '-p') {
     pkgName = args[++i];
     if (!pkgName) {
-      console.error('Error: -p requires a package name. Example: node changlog.js -p aeico-ssr');
+      console.error('Error: -p requires a package name. Example: node changelog.js -p aeico-ssr');
       process.exit(1);
     }
   } else if (arg === '-v') {
     explicitVersion = args[++i];
     if (!explicitVersion) {
-      console.error('Error: -v requires a version number. Example: node changlog.js -v 1.2.3');
+      console.error('Error: -v requires a version number. Example: node changelog.js -v 1.2.3');
       process.exit(1);
     }
   } else if (arg === '-b') {
@@ -53,7 +53,7 @@ for (let i = 0; i < args.length; i++) {
       process.exit(1);
     }
   } else {
-    console.error(`Error: Unknown argument "${arg}". Usage: node changlog.js [-p <pkg>] [-v <version> | -b <major|minor|patch> | -bn/-nb <major|minor|patch>]`);
+    console.error(`Error: Unknown argument "${arg}". Usage: node changelog.js [-p <pkg>] [-v <version> | -b <major|minor|patch> | -bn/-nb <major|minor|patch>]`);
     process.exit(1);
   }
 }
@@ -176,7 +176,8 @@ try {
         if (lines.length < 2) return;
 
         const subject = lines[0];
-        const author = lines[lines.length - 1].trim().toLowerCase();
+        const authorMatch = subject.match(/from ([\w.-]+)\//i);
+        const author = authorMatch ? authorMatch[1] : lines[lines.length - 1].trim().toLowerCase();
 
         let prTitle = lines.length > 2 && !lines[1].startsWith('Merge pull request') ? lines[1] : subject;
         const prMatch = subject.match(/Merge pull request #(\d+)/i);
@@ -199,7 +200,10 @@ try {
   } else {
     markdownText += `* No new pull requests merged in this package.\n`;
   }
-  const compareRef = sectionVersion === 'Unreleased' ? 'Unreleased' : `v${sectionVersion}`;
+  // Package mode tags look like "<pkgName>@<version>", single-package mode like "v<version>"
+  const compareRef = sectionVersion === 'Unreleased'
+    ? 'Unreleased'
+    : (pkgName ? `${pkgName}@${sectionVersion}` : `v${sectionVersion}`);
   markdownText += `\n**Full Changelog**: ${baseUrl}/compare/${PREV_TAG}...${compareRef}\n`;
 
   const title = pkgName ? `# ${pkgName} Changelog\n` : `# Changelog\n`;
@@ -211,10 +215,19 @@ try {
     if (sectionRegex.test(existingContent)) {
       existingContent = existingContent.replace(sectionRegex, markdownText.trim());
       fs.writeFileSync(changelogPath, existingContent, 'utf8');
+
       console.log(`Found an existing [${sectionVersion}] section. Successfully updated: ${changelogPath}`);
     } else {
-      fs.writeFileSync(changelogPath, markdownText + '\n' + existingContent, 'utf8');
-      console.log(`No [${sectionVersion}] section found. Successfully prepended a new section: ${changelogPath}`);
+      const lines = existingContent.split('\n');
+      let insertAt = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].trim().startsWith('# ')) { insertAt = i + 1; break; }
+        if (lines[i].trim().startsWith('## [')) { insertAt = i; break; }
+      }
+      lines.splice(insertAt, 0, markdownText + '\n');
+      fs.writeFileSync(changelogPath, lines.join('\n'), 'utf8');
+
+      console.log(`No [${sectionVersion}] section found. Successfully inserted a new section: ${changelogPath}`);
     }
   } else {
     fs.writeFileSync(changelogPath, title + markdownText, 'utf8');
