@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "aeico-element": "^0.2.0",
-    "aeico-view": "^0.2.0"
+    "aeico-view": "^0.3.0"
   },
   "devDependencies": {
     "@rollup/plugin-alias": "^6.0.0",
