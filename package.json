@@ -15,7 +15,8 @@
     "lint": "eslint \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\"",
     "lint:fix": "eslint \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\" --fix",
     "format": "prettier --write \"packages/*/src/**/*.ts\"",
-    "format:check": "prettier --check \"packages/*/src/**/*.ts\""
+    "format:check": "prettier --check \"packages/*/src/**/*.ts\"",
+    "skills:check": "node tools/check-skills.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
