@@ -27,7 +27,7 @@ class ProductCard extends AeicoBase {
   }
 
   protected render() {
-    return html(({ span }) => span({ text: this.formattedPrice })); // undefined in SSR
+    return build(({ span }) => span({ text: this.formattedPrice })); // undefined in SSR
   }
 }
 ```
@@ -39,7 +39,7 @@ Fix — make `render()` a pure function of props:
 ```ts
 protected render() {
   const formatted = `¥${((this.rawPrice ?? 0) / 100).toFixed(2)}`;
-  return html(({ span }) => span({ text: formatted }));
+  return build(({ span }) => span({ text: formatted }));
 }
 ```
 

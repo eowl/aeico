@@ -1,11 +1,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { html, tags, getReconciler } from 'aeico-view';
+import { build, tags, getReconciler } from 'aeico-view';
 import { renderHtml } from 'aeico-ssr';
 
 describe('renderHtml', () => {
   test('produces expected HTML', () => {
-    const result = html(({ div, span }: any) => {
+    const result = build(({ div, span }: any) => {
       div({ className: 'wrap' }, () => {
         span({ text: 'SSR' });
       });
@@ -14,7 +14,7 @@ describe('renderHtml', () => {
   });
 
   test('strips events', () => {
-    const result = html(({ button }: any) => {
+    const result = build(({ button }: any) => {
       button({ '@click': () => {}, text: 'go' });
     });
     assert.equal(renderHtml(result), '<button>go</button>');
@@ -25,7 +25,7 @@ describe('renderHtml', () => {
   // installs the serializer via `withTags`.
   test('serves the global `tags` proxy during serialization', () => {
     const helper = () => tags.div({ textContent: 'hello' });
-    const result = html(() => {
+    const result = build(() => {
       helper();
     });
     assert.equal(renderHtml(result), '<div>hello</div>');
@@ -33,7 +33,7 @@ describe('renderHtml', () => {
 
   test('does not expose an engine through getReconciler()', () => {
     let threw = false;
-    const result = html(() => {
+    const result = build(() => {
       try {
         getReconciler();
       } catch {

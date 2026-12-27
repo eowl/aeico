@@ -12,7 +12,7 @@ npm install aeico-ssr
 
 | Export | Description |
 |---|---|
-| `renderHtml(renderable)` | Serialize an `html()` `Renderable` to an HTML string |
+| `renderHtml(renderable)` | Serialize an `build()` `Renderable` to an HTML string |
 | `renderToString(ComponentClass, props?, slotContent?)` | Serialize a full component class to an HTML string |
 | `HtmlSerializer` | Low-level serializer (Reconciler-compatible, for advanced use) |
 
@@ -20,13 +20,13 @@ Both functions are safe to call in **Node.js**, **Edge Runtime** (Cloudflare Wor
 
 ## `renderHtml()` - render a template
 
-Serializes an `html()` template without any component context:
+Serializes an `build()` template without any component context:
 
 ```typescript
-import { html } from 'aeico-view'
+import { build } from 'aeico-view'
 import { renderHtml } from 'aeico-ssr'
 
-const result = html(({ div, span, ul, li }) => {
+const result = build(({ div, span, ul, li }) => {
   div({ className: 'card' }, () => {
     span({ textContent: 'Hello SSR' })
     ul({}, () => {
@@ -59,15 +59,15 @@ renderToString(MyCounter, { count: '10' })  // count attr on host + prop coerced
 
 ### Slot content
 
-Pass an `html()` template as the optional third argument to inject light DOM children into the host element. These children are distributed into the component's `<slot>` elements by the browser.
+Pass an `build()` template as the optional third argument to inject light DOM children into the host element. These children are distributed into the component's `<slot>` elements by the browser.
 
 ```typescript
-import { html } from 'aeico-view'
+import { build } from 'aeico-view'
 import { renderToString } from 'aeico-ssr'
 import { AeNavbar } from './ae-navbar'
 
 // Inline
-renderToString(AeNavbar, { siteTitle: 'Docs' }, html(({ a }) => {
+renderToString(AeNavbar, { siteTitle: 'Docs' }, build(({ a }) => {
   a({ slot: 'brand', href: '/', text: 'Docs' })
   a({ slot: 'start', href: '/guide', text: 'Guide' })
 }))
@@ -77,7 +77,7 @@ renderToString(AeNavbar, { siteTitle: 'Docs' }, html(({ a }) => {
 // </ae-navbar>'
 
 // Reusable - define once, pass to many renderToString calls
-const navSlot = html(({ a }) => {
+const navSlot = build(({ a }) => {
   a({ slot: 'brand', href: '/', text: siteTitle })
   for (const item of navItems) {
     a({ slot: 'start', href: item.href, text: item.label })

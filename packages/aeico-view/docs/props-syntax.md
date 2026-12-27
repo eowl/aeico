@@ -1,6 +1,6 @@
 # Prop syntax reference
 
-All props are passed as a plain object to any tag helper inside an `html()` callback.
+All props are passed as a plain object to any tag helper inside a `build()` callback.
 
 ## className
 
@@ -124,7 +124,7 @@ SVG elements are supported by name. The reconciler switches to the SVG namespace
 automatically for known SVG-only tags:
 
 ```typescript
-html(({ svg, circle, path, rect, line }) => {
+build(({ svg, circle, path, rect, line }) => {
   svg({ viewBox: '0 0 24 24', width: '24', height: '24' }, () => {
     circle({ cx: '12', cy: '12', r: '10', fill: 'currentColor' })
     path({ d: 'M5 12 L19 12', stroke: 'white', strokeWidth: '2' })
@@ -138,7 +138,7 @@ Custom element tag names (containing a hyphen) are accessible as camelCase helpe
 The camelCase-to-kebab conversion is handled by both the type system and the runtime:
 
 ```typescript
-html(({ myCounter, uiButton, appHeader }) => {
+build(({ myCounter, uiButton, appHeader }) => {
   appHeader({ title: 'My App' })
   myCounter({ count: 5 })
   uiButton({ label: 'Submit', disabled: true })

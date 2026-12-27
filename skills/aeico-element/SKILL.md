@@ -20,7 +20,7 @@ Both share the reactive prop system, lifecycle hooks, decorators, `emit` / `list
 
 ```ts
 import { AeicoElement, prop, watch, computed } from 'aeico-element';
-import { html } from 'aeico-view';
+import { html } from 'aeico-element';
 
 class MyCounter extends AeicoElement {
   @prop({ type: Number }) accessor count = 0;
@@ -113,7 +113,7 @@ class MyCounter extends AeicoElement {
 ## `render()` — returns `html(...)`
 
 ```ts
-import { html } from 'aeico-view';   // or from 'aeico'
+import { html } from 'aeico-element';   // component render helper (omits html/head/body tag helpers)
 
 override render() {
   return html(({ button, span }) => {

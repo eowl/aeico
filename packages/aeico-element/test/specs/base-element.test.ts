@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import { mount, unmountAll, updated } from '../helpers/mount.js';
 import BaseElement from '../../src/base-element.js';
-import { html, render as applyRender, getReconciler } from 'aeico-view';
+import { build, render as applyRender, getReconciler } from 'aeico-view';
 import type { Props } from '../../src/types.js';
 
 afterEach(() => {
@@ -42,14 +42,14 @@ describe('BaseElement', () => {
     expect(BaseElement.props).to.be.an('object');
   });
 
-  describe('html() and render()', () => {
-    it('render template to shadowRoot via html() + render()', async () => {
+  describe('build() and render()', () => {
+    it('render template to shadowRoot via build() + render()', async () => {
       const { tag } = createTestElement();
       const el = await mount<InstanceType<ReturnType<typeof createTestElement>['El']>>(
         `<${tag}></${tag}>`,
       );
 
-      const tpl = html(({ div }) => {
+      const tpl = build(({ div }) => {
         div({ textContent: 'hello' });
       });
       applyRender(tpl, el.shadowRoot!);
@@ -65,7 +65,7 @@ describe('BaseElement', () => {
       );
 
       applyRender(
-        html(({ div }) => {
+        build(({ div }) => {
           div({ className: 'box', textContent: 'first' });
         }),
         el.shadowRoot!,
@@ -73,7 +73,7 @@ describe('BaseElement', () => {
       const firstNode = el.shadowRoot!.querySelector('.box');
 
       applyRender(
-        html(({ div }) => {
+        build(({ div }) => {
           div({ className: 'box', textContent: 'second' });
         }),
         el.shadowRoot!,
@@ -94,7 +94,7 @@ describe('BaseElement', () => {
       const el = await mount<NoShadowEl>(`<${tag}></${tag}>`);
 
       applyRender(
-        html(({ p }) => {
+        build(({ p }) => {
           p({ textContent: 'light dom' });
         }),
         el,
@@ -104,11 +104,11 @@ describe('BaseElement', () => {
       expect(el.querySelector('p')!.textContent).to.equal('light dom');
     });
 
-    it('render() in component returns html() result, shadowRoot has content after first render', async () => {
+    it('render() in component returns build() result, shadowRoot has content after first render', async () => {
       const tag = `test-auto-render-${++_counter}`;
       class AutoRenderEl extends BaseElement {
         protected render() {
-          return html(({ span }) => {
+          return build(({ span }) => {
             span({ textContent: 'auto' });
           });
         }
@@ -126,7 +126,7 @@ describe('BaseElement', () => {
       let reconcilerInside: unknown = null;
       class TestEl extends BaseElement {
         protected render() {
-          return html((reconciler) => {
+          return build((reconciler) => {
             reconcilerInside = getReconciler();
             expect(reconcilerInside).to.equal(reconciler);
             reconciler.div({ textContent: 'ok' });

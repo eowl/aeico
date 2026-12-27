@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import { mount, unmountAll, updated } from '../helpers/mount.js';
 import AeicoBase from '../../src/aeico-base.js';
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 import type { Props } from '../../src/types.js';
 
 afterEach(() => {
@@ -37,7 +37,7 @@ describe('AeicoBase', () => {
 
     class El extends AeicoBase {
       protected render() {
-        return html(({ span }) => {
+        return build(({ span }) => {
           span({ textContent: 'hello' });
         });
       }

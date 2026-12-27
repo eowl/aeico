@@ -1,6 +1,6 @@
 # aeico-view reconciler API
 
-## Utility methods inside `html()`
+## Utility methods inside `build()`
 
 | Method | Description |
 |---|---|
@@ -15,7 +15,7 @@
 Reuses the existing text node at the cursor and updates only when changed. Use it to mix text nodes with element siblings.
 
 ```ts
-html(({ div, span, text }) => {
+build(({ div, span, text }) => {
   div({}, () => {
     span({ className: 'label' });
     text('Hello world');
@@ -29,7 +29,7 @@ html(({ div, span, text }) => {
 Inserts a pre-built `Node` (or `DocumentFragment`) at the cursor; a fragment donates all children and the cursor advances by their count.
 
 ```ts
-html(({ div, node }) => {
+build(({ div, node }) => {
   div({}, () => {
     const prebuilt = document.createElement('span');
     prebuilt.textContent = 'Injected';
@@ -43,7 +43,7 @@ html(({ div, node }) => {
 Runs `cb` in a bare `DocumentFragment`; elements are freshly appended (no cursor reconciliation). Suitable for one-time subtree construction, not re-renderable components.
 
 ```ts
-html(({ div, fragment, node, span }) => {
+build(({ div, fragment, node, span }) => {
   const frag = fragment(() => {
     span({ textContent: 'Static' });
     span({ textContent: 'Content' });
@@ -59,9 +59,9 @@ html(({ div, fragment, node, span }) => {
 Engine method on `Reconciler` (via `getReconciler()`), not part of `Tags`. Temporarily clears the build context, runs `fn` in fresh-append mode, then restores the context. Elements created are not reconciled and not attached.
 
 ```ts
-import { getReconciler, html } from 'aeico-view';
+import { getReconciler, build } from 'aeico-view';
 
-html(({ div, button }) => {
+build(({ div, button }) => {
   div({}, () => {
     button({
       textContent: 'Add',
@@ -86,7 +86,7 @@ Inside a synchronous render pass, plain tag calls advance the cursor — wrap he
 For tag names known only at runtime. Prefer the proxy shorthand (`builder.div(...)`) for static tags.
 
 ```ts
-html(({ el, div }) => {
+build(({ el, div }) => {
   const tag = isHeading ? 'h1' : 'p';
   el(tag, { textContent: 'Dynamic heading' });
 
@@ -113,14 +113,14 @@ withTags(serializer, () => {
 Returns the `Reconciler` executing inside a `render()` call; throws outside a render context.
 
 ```ts
-import { getReconciler, html, render } from 'aeico-view';
+import { getReconciler, build, render } from 'aeico-view';
 
 function badge(label: string) {
   const b = getReconciler();
   b.span({ className: 'badge', text: label });
 }
 
-render(html(() => {
+render(build(() => {
   badge('new');
 }), root);
 ```
@@ -133,5 +133,5 @@ On each render pass the `Reconciler` walks the existing child list in lock-step 
 
 ```ts
 const shadow = host.attachShadow({ mode: 'open' });
-render(html(({ div }) => { div({ text: 'shadow content' }); }), shadow);
+render(build(({ div }) => { div({ text: 'shadow content' }); }), shadow);
 ```

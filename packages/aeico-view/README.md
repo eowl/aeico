@@ -2,7 +2,7 @@
 
 Cursor-based DOM reconciler for the browser - framework-free, zero virtual DOM.  
 Works in plain HTML pages, vanilla web components, and as the rendering layer of the [Aeico](https://github.com/eowl/aeico) framework.  
-Provides `html()`, `render()`, `tags`, `getReconciler()`, and the `Reconciler` class.
+Provides `build()`, `render()`, `tags`, `getReconciler()`, and the `Reconciler` class. The old `html()` name remains as a deprecated alias.
 
 ## How it works
 
@@ -21,10 +21,10 @@ npm install aeico-view
 Drop it into any project - no framework, no build tool required beyond a bundler or native ES modules:
 
 ```typescript
-import { html, render } from 'aeico-view';
+import { build, render } from 'aeico-view';
 
-// html() accepts a callback - it is NOT a template literal tag.
-const tpl = html(({ div, span, button }) => {
+// build() accepts a callback - it is NOT a template literal tag.
+const tpl = build(({ div, span, button }) => {
   div({ className: 'card' }, () => {
     span({ text: 'Hello world' });
     button({ text: 'Click me', '@click': () => alert('hi') });
@@ -38,10 +38,10 @@ render(tpl, document.querySelector('#app')!);
 
 ### Vanilla web component (no base class required)
 
-aeico-view works with any `HTMLElement` subclass.  Use `html()` + `render()` directly inside your component methods - there is no required lifecycle adapter or mixin:
+aeico-view works with any `HTMLElement` subclass.  Use `build()` + `render()` directly inside your component methods - there is no required lifecycle adapter or mixin:
 
 ```typescript
-import { html, render } from 'aeico-view';
+import { build, render } from 'aeico-view';
 
 class MyCounter extends HTMLElement {
   #count = 0;
@@ -53,7 +53,7 @@ class MyCounter extends HTMLElement {
 
   #render() {
     render(
-      html(({ div, span, button }) => {
+      build(({ div, span, button }) => {
         div(() => {
           span({ text: String(this.#count) });
           button({ text: '+', '@click': () => this.increment() });
@@ -71,7 +71,7 @@ Each call to `#render()` reconciles the shadow DOM in-place: only changed text o
 
 ### Low-level: `Reconciler` directly
 
-Skip `html()` / `render()` and drive the reconciler yourself:
+Skip `build()` / `render()` and drive the reconciler yourself:
 
 ```typescript
 import { Reconciler } from 'aeico-view';
@@ -80,7 +80,7 @@ const r = new Reconciler();
 const root = document.querySelector('#app')!;
 
 function draw(count: number) {
-  r.build(root, () => {
+  r.patch(root, () => {
     r.p({ text: `Count: ${count}` });
   });
 }
@@ -97,7 +97,7 @@ Every HTML and SVG tag is available as a method on the Reconciler.
 The overloads are `(props?, cb?)` and `(cb)`:
 
 ```typescript
-html(({ div, p, ul, li, svg, circle }) => {
+build(({ div, p, ul, li, svg, circle }) => {
   div({ id: 'wrapper' }, () => {
     p({ text: 'paragraph' });
     ul(() => {
@@ -117,7 +117,7 @@ html(({ div, p, ul, li, svg, circle }) => {
 camelCase property names are automatically converted to kebab-case tag names:
 
 ```typescript
-html(({ myWidget, benchRow }) => {
+build(({ myWidget, benchRow }) => {
   myWidget();    // yields <my-widget>
   benchRow();    // yields <bench-row>
 });
@@ -128,7 +128,7 @@ html(({ myWidget, benchRow }) => {
 Use `el()` when the tag is determined at runtime:
 
 ```typescript
-html((b) => {
+build((b) => {
   const tag = isHeading ? 'h1' : 'h2';
   b.el(tag, { text: title });
 });
@@ -137,7 +137,7 @@ html((b) => {
 ### Text nodes
 
 ```typescript
-html((b) => {
+build((b) => {
   b.text('plain text node');
 });
 ```
@@ -147,7 +147,7 @@ html((b) => {
 `fragment()` creates a `DocumentFragment` context.  Elements inside are always freshly appended (not reconciled), making it suitable for one-time subtree construction:
 
 ```typescript
-html((b) => {
+build((b) => {
   const frag = b.fragment(() => {
     b.li({ text: 'a' });
     b.li({ text: 'b' });
@@ -161,7 +161,7 @@ html((b) => {
 Insert an existing node or fragment into the reconciled tree:
 
 ```typescript
-html((b) => {
+build((b) => {
   b.div(() => {
     b.node(someExternalNode);
   });
@@ -207,7 +207,7 @@ Add a `key` prop to preserve element identity across list reorders.
 The reconciler will move the existing DOM node to the correct position rather than recreating it:
 
 ```typescript
-html(({ ul, li }) => {
+build(({ ul, li }) => {
   ul(() => {
     for (const item of items) {
       li({ key: item.id, text: item.label });
@@ -223,9 +223,9 @@ Useful when you want to destructure helpers rather than taking them from the cal
 Destructure **inside** an active context - resolving `tags` outside one throws:
 
 ```typescript
-import { html, render, tags } from 'aeico-view';
+import { build, render, tags } from 'aeico-view';
 
-render(html(() => {
+render(build(() => {
   const { div, span } = tags; // resolve inside the render context
   div(() => {
     span({ text: 'hello' });
@@ -249,7 +249,7 @@ withTags(serializer, () => {
 
 `withTags` sets the **tag provider only**.  It does not install a render engine, so
 `getReconciler()` keeps throwing inside `fn` - a plain provider cannot serve the
-engine-only `build()` / `detached()` methods.  The call is stack-safe and restores
+engine-only `patch()` / `detached()` methods.  The call is stack-safe and restores
 the previous provider on return or throw.
 
 ## `getReconciler()`
@@ -265,7 +265,7 @@ function badge(label: string) {
   b.span({ className: 'badge', text: label });
 }
 
-render(html(() => {
+render(build(() => {
   badge('new');
 }), root);
 ```
@@ -277,7 +277,7 @@ render(html(() => {
 ```typescript
 import { getReconciler } from 'aeico-view';
 
-html((b) => {
+build((b) => {
   b.div(() => {
     const tip = getReconciler().detached(() =>
       b.span({ className: 'tooltip', text: 'built off-cursor' }),
@@ -304,19 +304,19 @@ When you do **not** need it: event handlers like `'@click'`.  A render pass is s
 
 ```typescript
 const shadow = host.attachShadow({ mode: 'open' });
-render(html(({ div }) => { div({ text: 'shadow content' }); }), shadow);
+render(build(({ div }) => { div({ text: 'shadow content' }); }), shadow);
 ```
 
 ## API summary
 
 | Export | Signature | Description |
 |---|---|---|
-| `html` | `(cb: (t: Tags) => void) => Renderable` | Creates a deferred render template |
+| `build` | `(cb: (t: Tags) => void) => Renderable` | Creates a deferred render template (the old `html` name is a deprecated alias) |
 | `render` | `(renderable: Renderable, root: Node) => void` | Applies a template to a root node |
 | `tags` | `Tags` (proxy) | Tag view of the active Reconciler |
 | `getReconciler` | `() => Reconciler` | Returns the active Reconciler (throws if none) |
 | `withTags` | `(provider: Tags, fn: () => T) => T` | Runs `fn` with `provider` serving the `tags` proxy (SSR / tests) |
-| `Reconciler` | class | Core cursor-based DOM reconciler (`Tags` superset) |
-| `Tags` | type | Tag vocabulary passed to `html()` callbacks |
+| `Reconciler` | class | Core cursor-based DOM reconciler (`Tags` superset); `patch()` applies a render pass |
+| `Tags` | type | Tag vocabulary passed to `build()` callbacks |
 | `TagProps` | type | Prop bag accepted by all tag helpers |
-| `Renderable` | class | Opaque wrapper returned by `html()` |
+| `Renderable` | class | Opaque wrapper returned by `build()` |

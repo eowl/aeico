@@ -52,12 +52,12 @@ type CustomHTMLTags = {
 };
 
 /**
- * Tags - the user-facing tag vocabulary passed to `html()` callbacks.
+ * Tags - the user-facing tag vocabulary passed to `build()` callbacks.
  *
  * @remarks
  * Aggregates every HTML / SVG / custom-element tag helper plus the four
  * auxiliary methods (`el`, `text`, `node`, `fragment`).  Engine-level
- * capabilities (`build`, `detached`) are deliberately excluded - they belong
+ * capabilities (`patch`, `detached`) are deliberately excluded - they belong
  * to {@link Reconciler} only, so a render callback can never accidentally
  * mutate the traversal state it is running inside.
  *
@@ -95,7 +95,7 @@ interface Reconciler extends Tags {
    *   node across re-renders so the cursor-based diffing can recycle children.
    * @param block - A callback describing the desired child structure.
    */
-  build(root: Node, block: () => void): void;
+  patch(root: Node, block: () => void): void;
 
   /**
    * Executes `fn` outside of any active build context, then restores the
@@ -404,7 +404,7 @@ class Reconciler {
    * full render pass: props that changed are updated, new nodes are inserted, and nodes
    * that the block no longer visits are removed.
    */
-  public build(root: Node, block: () => void): void {
+  public patch(root: Node, block: () => void): void {
     this._stack = [root];
     this._cursorStack = [0];
 

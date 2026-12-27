@@ -2,7 +2,7 @@
 // Node.js ESM evaluates independent modules in import-declaration order.
 import 'aeico-ssr/shim';
 import { AeicoBase, AeicoElement, PROP_METADATA_KEY } from 'aeico-element';
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 import { renderToString } from 'aeico-ssr';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ describe('renderToString with AeicoBase', () => {
     declare heading?: string;
 
     render() {
-      return html(({ h1 }: any) => h1({ text: this.heading ?? '' }));
+      return build(({ h1 }: any) => h1({ text: this.heading ?? '' }));
     }
   }
   MyBase.define('my-aeico-base');
@@ -48,7 +48,7 @@ describe('renderToString with AeicoBase', () => {
       declare msg?: string;
 
       render() {
-        return html(({ p }: any) => p({ text: this.msg ?? '' }));
+        return build(({ p }: any) => p({ text: this.msg ?? '' }));
       }
     }
     LightBase.define('light-aeico-base');
@@ -74,7 +74,7 @@ describe('renderToString with AeicoBase', () => {
       declare fullName: string;
 
       render() {
-        return html(({ span }: any) => span({ text: (this as any).fullName }));
+        return build(({ span }: any) => span({ text: (this as any).fullName }));
       }
     }
     FullName.define('full-name-el');
@@ -89,7 +89,7 @@ describe('renderToString with AeicoBase', () => {
       declare active?: boolean;
 
       render() {
-        return html(({ span }: any) => span({ text: String((this as any).active) }));
+        return build(({ span }: any) => span({ text: String((this as any).active) }));
       }
     }
     FlagEl.define('flag-el-base');
@@ -106,7 +106,7 @@ describe('renderToString with AeicoElement', () => {
     declare label?: string;
 
     render() {
-      return html(({ div }: any) => div({ text: this.label ?? '' }));
+      return build(({ div }: any) => div({ text: this.label ?? '' }));
     }
   }
   Card.define('my-ae-card');
@@ -125,7 +125,7 @@ describe('renderToString with AeicoElement', () => {
       declare val?: string;
 
       render() {
-        return html(({ span }: any) => span({ text: this.val ?? '' }));
+        return build(({ span }: any) => span({ text: this.val ?? '' }));
       }
     }
     Bare.define('bare-ae-el');
@@ -140,7 +140,7 @@ describe('renderToString with AeicoElement', () => {
       static styles = [':host { color: red }', 'p { margin: 0 }'];
 
       render() {
-        return html(({ p }: any) => p({ text: 'hi' }));
+        return build(({ p }: any) => p({ text: 'hi' }));
       }
     }
     MultiStyle.define('multi-style-el');
@@ -161,7 +161,7 @@ describe('define() tag name resolution', () => {
       static useShadowDOM = false;
 
       render() {
-        return html(({ span }: any) => span({ text: 'ok' }));
+        return build(({ span }: any) => span({ text: 'ok' }));
       }
     }
     RegisteredSsrEl.define('registered-ssr-el');
@@ -186,14 +186,14 @@ describe('define() tag name resolution', () => {
       static useShadowDOM = false;
 
       render() {
-        return html(({ span }: any) => span({ text: 'parent' }));
+        return build(({ span }: any) => span({ text: 'parent' }));
       }
     }
     InhRenderParent.define('inh-render-parent');
 
     class InhRenderChild extends InhRenderParent {
       render() {
-        return html(({ span }: any) => span({ text: 'child' }));
+        return build(({ span }: any) => span({ text: 'child' }));
       }
     }
     InhRenderChild.define('inh-render-child');
@@ -221,7 +221,7 @@ describe('renderToString with @prop accessor decorators', () => {
     declare label: string;
 
     render() {
-      return html(({ div }: any) => {
+      return build(({ div }: any) => {
         div({ text: `${(this as any).label}: ${(this as any).count}` });
       });
     }
@@ -260,7 +260,7 @@ describe('renderToString with @prop accessor decorators', () => {
       declare sum: number;
 
       render() {
-        return html(({ span }: any) => span({ text: String((this as any).sum) }));
+        return build(({ span }: any) => span({ text: String((this as any).sum) }));
       }
     }
     setMetaProps(DecoratorComputed, {
@@ -279,7 +279,7 @@ describe('renderToString with @prop accessor decorators', () => {
       declare title: string;
 
       render() {
-        return html(({ h2 }: any) => h2({ text: (this as any).title ?? '' }));
+        return build(({ h2 }: any) => h2({ text: (this as any).title ?? '' }));
       }
     }
     setMetaProps(BaseWithProp, { title: { type: String, reflect: true } });

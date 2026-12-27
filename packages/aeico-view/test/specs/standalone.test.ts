@@ -2,13 +2,13 @@
  * Standalone usage tests - no aeico-element or any other framework dependency.
  *
  * Two scenarios are covered:
- *  1. Plain DOM target  - html() + render() / Reconciler used against an ordinary <div>.
+ *  1. Plain DOM target  - build() + render() / Reconciler used against an ordinary <div>.
  *  2. Vanilla web component - a plain HTMLElement subclass that manages its own
  *     rendering lifecycle with aeico-view, without any base class from aeico-element.
  */
 
 import { expect } from '@esm-bundle/chai';
-import { html, render } from '../../src/renderer.js';
+import { build, render } from '../../src/renderer.js';
 import Reconciler from '../../src/reconciler.js';
 
 describe('Standalone: plain DOM target (no framework)', () => {
@@ -23,9 +23,9 @@ describe('Standalone: plain DOM target (no framework)', () => {
     container.remove();
   });
 
-  it('renders a tree into an arbitrary container with html() + render()', () => {
+  it('renders a tree into an arbitrary container with build() + render()', () => {
     render(
-      html(({ h1, p }) => {
+      build(({ h1, p }) => {
         h1({ text: 'Hello' });
         p({ text: 'World' });
       }),
@@ -40,7 +40,7 @@ describe('Standalone: plain DOM target (no framework)', () => {
     let label = 'initial';
 
     const tpl = () =>
-      html(({ button }) => {
+      build(({ button }) => {
         button({ text: label });
       });
 
@@ -58,7 +58,7 @@ describe('Standalone: plain DOM target (no framework)', () => {
 
   it('removes nodes that are no longer in the output after re-render', () => {
     render(
-      html(({ p }) => {
+      build(({ p }) => {
         p({ id: 'a' });
         p({ id: 'b' });
       }),
@@ -67,7 +67,7 @@ describe('Standalone: plain DOM target (no framework)', () => {
     expect(container.children.length).to.equal(2);
 
     render(
-      html(({ p }) => {
+      build(({ p }) => {
         p({ id: 'a' });
       }),
       container,
@@ -76,10 +76,10 @@ describe('Standalone: plain DOM target (no framework)', () => {
     expect((container.firstElementChild as HTMLElement).id).to.equal('a');
   });
 
-  it('works with a Reconciler instance directly (without html/render wrapper)', () => {
+  it('works with a Reconciler instance directly (without build/render wrapper)', () => {
     const reconciler = new Reconciler();
 
-    reconciler.build(container, () => {
+    reconciler.patch(container, () => {
       reconciler.div({ id: 'root' }, () => {
         reconciler.span({ text: 'standalone' });
       });
@@ -88,12 +88,12 @@ describe('Standalone: plain DOM target (no framework)', () => {
     expect(container.querySelector('#root span')?.textContent).to.equal('standalone');
   });
 
-  it('Reconciler.build() can be called repeatedly to patch in-place', () => {
+  it('Reconciler.patch() can be called repeatedly to patch in-place', () => {
     const reconciler = new Reconciler();
     let count = 0;
 
     const render = () =>
-      reconciler.build(container, () => {
+      reconciler.patch(container, () => {
         reconciler.p({ text: String(count) });
       });
 
@@ -113,7 +113,7 @@ describe('Standalone: plain DOM target (no framework)', () => {
     let items = ['a', 'b', 'c'];
 
     const go = () =>
-      reconciler.build(container, () => {
+      reconciler.patch(container, () => {
         for (const key of items) {
           reconciler.div({ key, text: key });
         }
@@ -165,7 +165,7 @@ describe('Standalone: vanilla web component (no aeico-element)', () => {
 
       _render() {
         render(
-          html(({ div, span, button }) => {
+          build(({ div, span, button }) => {
             div(() => {
               span({ id: 'val', text: String(this.count) });
               button({ id: 'inc', text: '+' });
@@ -205,7 +205,7 @@ describe('Standalone: vanilla web component (no aeico-element)', () => {
 
       _render() {
         render(
-          html(({ ul, li }) => {
+          build(({ ul, li }) => {
             ul({ id: 'list' }, () => {
               for (const item of this.items) {
                 li({ key: item, text: item });
@@ -253,7 +253,7 @@ describe('Standalone: vanilla web component (no aeico-element)', () => {
 
       _render() {
         render(
-          html(({ p }) => {
+          build(({ p }) => {
             p({ id: 'label', text: this.getAttribute('label') ?? '' });
           }),
           this,

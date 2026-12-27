@@ -18,7 +18,7 @@ npm install aeico-element
 
 ```typescript
 import { AeicoElement, prop, watch } from 'aeico-element';
-import { html } from 'aeico-view';
+import { html } from 'aeico-element';
 
 class MyCounter extends AeicoElement {
   @prop() accessor count = 0;
@@ -70,7 +70,7 @@ class MyCounter extends AeicoElement {
 When decorators are unavailable, use static `props` / `watchers` / `computed` class fields:
 
 ```typescript
-import { AeicoElement } from 'aeico-element';
+import { AeicoElement, html } from 'aeico-element';
 
 class MyCounter extends AeicoElement {
   declare count: number;
@@ -104,13 +104,13 @@ class MyCounter extends AeicoElement {
 MyCounter.define('my-counter');
 ```
 
-### Using `html()` from aeico-view
+### Using `build()` from aeico-view
 
-`html()` accepts a callback that receives a `Reconciler` - tag functions return the actual DOM element directly, so you can capture references without `querySelector`. You can also split the template across multiple methods:
+`build()` accepts a callback that receives a `Reconciler` - tag functions return the actual DOM element directly, so you can capture references without `querySelector`. You can also split the template across multiple methods:
 
 ```typescript
 import { AeicoElement } from 'aeico-element';
-import { html, tags } from 'aeico-view';
+import { build, tags } from 'aeico-view';
 
 class MyForm extends AeicoElement {
   @prop() accessor value = '';
@@ -119,7 +119,7 @@ class MyForm extends AeicoElement {
   private _submit!: HTMLButtonElement;
 
   override render() {
-    return html(({ form }) => {
+    return build(({ form }) => {
       form({ className: 'form' }, () => {
         this._renderInput();
         this._renderActions();
@@ -165,6 +165,7 @@ class MyForm extends AeicoElement {
 |---|---|
 | `AeicoElement` | Full reactive element - props, rendering, styles, events |
 | `AeicoBase` | Minimal base without rendering helpers |
+| `html` | Component-level alias for `aeico-view`'s `build()`; its callback omits `html`/`head`/`body` tag helpers |
 | `prop` | Decorator to declare a reactive property |
 | `watch` | Decorator to watch a reactive property for changes |
 | `computed` | Decorator for a derived (memoised) accessor; takes dependency names as arguments |

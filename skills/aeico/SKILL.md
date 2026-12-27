@@ -8,7 +8,7 @@ description: Use when developing a project that depends on the aeico framework (
 `aeico` is a meta package that re-exports the two core packages:
 
 - `aeico-element` — reactive Web Component base classes (`AeicoElement`, `AeicoBase`) and decorators (`prop`, `watch`, `computed`).
-- `aeico-view` — a cursor-based DOM reconciler and `html()` callback DSL (`html`, `render`, `tags`, `Reconciler`).
+- `aeico-view` — a cursor-based DOM reconciler and `build()` callback DSL (`build`, `render`, `tags`, `Reconciler`).
 
 Install: `npm install aeico` (this installs `aeico-element` and `aeico-view` as dependencies).
 
@@ -21,7 +21,7 @@ Optional packages are **not** included and must be installed separately: `aeico-
 | `AeicoBase`, `AeicoElement` | aeico-element |
 | `prop` | aeico-element |
 | `getCurrentContext`, `styleStore`, `StyleResult`, `supportAdoptStyle` | aeico-element |
-| `Reconciler`, `html`, `render`, `getReconciler`, `tags` | aeico-view |
+| `Reconciler`, `build`, `render`, `getReconciler`, `tags` | aeico-view |
 | types: `AeicoElementProps`, `AeicoBaseProps`, `Prop`, `Props`, `InferProps`, `PropertyType`, `WatcherHandler`, `Watchers`, `TagProps`, `Renderable`, `Tags`, `Updatable`, `StyleEntry`, `StyleItem`, `StyleItems`, `StyleOptions`, `StyleScope` | both |
 
 **Not re-exported by `aeico`** — import these from `'aeico-element'` (or the package that owns them):
@@ -34,14 +34,14 @@ Optional packages are **not** included and must be installed separately: `aeico-
 Do not write `import { watch } from 'aeico'` — it fails at runtime/type-check. Use:
 
 ```ts
-import { AeicoElement, prop, html } from 'aeico';
+import { AeicoElement, prop, build } from 'aeico';
 import { watch, computed } from 'aeico-element';
 ```
 
 ## Minimal canonical example
 
 ```ts
-import { AeicoElement, prop, html } from 'aeico';
+import { AeicoElement, prop, build } from 'aeico';
 import { watch, computed } from 'aeico-element';
 
 class MyCounter extends AeicoElement {
@@ -58,7 +58,7 @@ class MyCounter extends AeicoElement {
   }
 
   override render() {
-    return html(({ div, button, span }) => {
+    return build(({ div, button, span }) => {
       div({}, () => {
         button({ '@click': () => this.count--, textContent: '-' });
         span({ textContent: `${this.count} (${this.doubled})` });
@@ -83,7 +83,7 @@ Key conventions:
 | You are doing... | Read |
 |---|---|
 | Writing Web Components: props, decorators, lifecycle, events, styles, `define()` | `aeico-element` skill |
-| Writing templates: `html()` DSL, `render()`, keyed lists, props syntax, `tags`, `withTags` | `aeico-view` skill |
+| Writing templates: `build()` DSL, `render()`, keyed lists, props syntax, `tags`, `withTags` | `aeico-view` skill |
 | Server-side rendering / `renderHtml` / `renderToString` / DSR hydration | `aeico-ssr` skill |
 | i18n: `t()`, `locale`, `LocaleStore`, custom locale provider | `aeico-localize` skill |
 | Standalone TC39 signals: `Signal.State`, `Signal.Computed`, `Watcher` | `aeico-signals` skill |

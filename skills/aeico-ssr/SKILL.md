@@ -5,7 +5,7 @@ description: Use when server-side rendering Aeico templates or components withou
 
 # aeico-ssr
 
-Server-side rendering for Aeico — serialize `html()` templates and Aeico components to HTML strings with **no DOM dependency**. Works in Node.js, Edge Runtime (Cloudflare Workers, Vercel Edge Functions), and at build time (SSG).
+Server-side rendering for Aeico — serialize `build()` templates and Aeico components to HTML strings with **no DOM dependency**. Works in Node.js, Edge Runtime (Cloudflare Workers, Vercel Edge Functions), and at build time (SSG).
 
 Package: `aeico-ssr` (optional and standalone). Peer dependencies: `aeico-view` (always), `aeico-element` (optional — only needed for `renderToString`).
 
@@ -18,10 +18,10 @@ Details: `references/serialization.md` (serialization rules, `HtmlSerializer`), 
 ## `renderHtml(renderable)` — template → HTML string
 
 ```ts
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 import { renderHtml } from 'aeico-ssr';
 
-const result = html(({ div, span }) => {
+const result = build(({ div, span }) => {
   div({ className: 'card' }, () => {
     span({ textContent: 'Hello SSR' });
   });
@@ -52,7 +52,7 @@ renderToString(MyCounter, { count: 5 });
 - **Slots:** pass a `Renderable` as the third argument; top-level elements with `slot="name"` fill named slots (no `slot` attribute fills the default slot).
 
 ```ts
-renderToString(AeNavbar, { siteTitle: 'Docs' }, html(({ a }) => {
+renderToString(AeNavbar, { siteTitle: 'Docs' }, build(({ a }) => {
   a({ slot: 'brand', href: '/', text: 'Docs' });
   a({ slot: 'start', href: '/guide', text: 'Guide' });
 }));
@@ -103,7 +103,7 @@ s.toString(); // '<div class="box"><span>hello</span></div>'
 
 | | `renderHtml` | `renderToString` |
 |---|---|---|
-| Input | `Renderable` from `html()` | Component class + props |
+| Input | `Renderable` from `build()` | Component class + props |
 | Output | HTML fragment | Complete host element HTML |
 | Shadow / Light DOM, `static styles`, slots | No | Yes |
 | Requires `aeico-element` | No | Yes |
