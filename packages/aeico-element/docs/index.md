@@ -23,7 +23,7 @@ Both share the same reactive system, lifecycle, and decorator support.
 
 ```typescript
 import { AeicoElement, prop, watch, computed } from 'aeico-element'
-import { html } from 'aeico-view'
+import { html } from 'aeico-element'
 
 class MyCounter extends AeicoElement {
   @prop({ type: Number }) accessor count = 0
@@ -53,6 +53,8 @@ class MyCounter extends AeicoElement {
 
 MyCounter.define('my-counter')
 ```
+
+`html()` is the component-level entry point (imported from `aeico-element`); its callback omits `html`/`head`/`body` tag helpers. For the full `Tags` vocabulary, use `aeico-view`'s `build()` instead.
 
 ## Registration
 

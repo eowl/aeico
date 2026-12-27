@@ -18,8 +18,7 @@ import { isRenderable } from './utils';
  *
  * @example
  * ```typescript
- * import { AeicoElement, prop, watch, computed } from 'aeico-element'
- * import { html } from 'aeico-view'
+ * import { AeicoElement, prop, watch, computed, html } from 'aeico-element'
  *
  * class MyCounter extends AeicoElement {
  *   // Reactive prop - reflects to HTML attribute automatically

@@ -13,6 +13,9 @@ export { default as AeicoElement } from './aeico-element';
 export type { AeicoBaseProps } from './aeico-base';
 export type { AeicoElementProps } from './aeico-element';
 
+// Rendering
+export { html } from './html';
+
 // Render context
 export { getCurrentContext } from './render-context';
 export type { Updatable } from './render-context';

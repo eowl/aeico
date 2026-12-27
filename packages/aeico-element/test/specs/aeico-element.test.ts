@@ -3,7 +3,7 @@ import { mount, unmountAll, updated } from '../helpers/mount.js';
 import AeicoElement from '../../src/aeico-element.js';
 import { css } from '../../src/styles.js';
 import type { StyleEntry } from '../../src/styles.js';
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 
 afterEach(() => {
   unmountAll();
@@ -151,7 +151,7 @@ describe('AeicoElement', () => {
         // Via create()
         const createEl = CardEl.create(
           { label: 'hello' },
-          html(({ span }) => {
+          build(({ span }) => {
             span({ slot: 'content', textContent: 'world' });
           }),
         );
@@ -176,11 +176,11 @@ describe('AeicoElement', () => {
         document.body.removeChild(createEl);
       });
 
-      it('create(html()) with no config appends children to light DOM', async () => {
+      it('create(build()) with no config appends children to light DOM', async () => {
         const { CardEl } = defineCard();
 
         const el = CardEl.create(
-          html(({ span }) => {
+          build(({ span }) => {
             span({ slot: 'content', textContent: 'Hello' });
           }),
         );
@@ -199,7 +199,7 @@ describe('AeicoElement', () => {
 
         const labels = ['Home', 'Docs', 'Blog'];
         const el = CardEl.create(
-          html(({ a }) => {
+          build(({ a }) => {
             labels.forEach((label) =>
               a({ slot: 'nav', href: `#${label.toLowerCase()}`, textContent: label }),
             );
