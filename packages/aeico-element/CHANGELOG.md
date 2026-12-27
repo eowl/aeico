@@ -1,5 +1,13 @@
 # aeico-element Changelog
 
+## [0.3.0] 2026-12-27
+
+* Refactors the rendering API to avoid the naming collision between the `html()` template factory and the `<html>` tag helper, and clarifies the engine-level operation name by @eowl in [#76](https://github.com/eowl/aeico/pull/76)
+
+**Full Changelog**: https://github.com/eowl/aeico/compare/aeico-element@0.2.1...aeico-element@0.3.0
+
+
+
 ## [0.2.1] 2026-12-03
 
 * Bump `aeico-view` dev dependency to `^0.3.0` (peer range `>=0.2.0` already covers it)

@@ -1,5 +1,13 @@
 # aeico-view Changelog
 
+## [0.4.0] 2026-12-27
+
+* Refactors the rendering API to avoid the naming collision between the `html()` template factory and the `<html>` tag helper, and clarifies the engine-level operation name by @eowl in [#76](https://github.com/eowl/aeico/pull/76)
+
+**Full Changelog**: https://github.com/eowl/aeico/compare/aeico-view@0.3.0...aeico-view@0.4.0
+
+
+
 ## [0.3.0] 2026-12-03
 
 * fix: support the global `tags` proxy under SSR by @eowl in [#72](https://github.com/eowl/aeico/pull/72)
