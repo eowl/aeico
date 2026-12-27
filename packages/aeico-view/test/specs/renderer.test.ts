@@ -1,10 +1,10 @@
 import { expect } from '@esm-bundle/chai';
-import { html, render, getReconciler, tags, withTags, Renderable } from '../../src/renderer.js';
+import { build, html, render, getReconciler, tags, withTags, Renderable } from '../../src/renderer.js';
 import Reconciler, { type Tags } from '../../src/reconciler.js';
 
-describe('html()', () => {
+describe('build()', () => {
   it('returns a Renderable', () => {
-    const result = html(() => {});
+    const result = build(() => {});
     expect(result).to.be.instanceOf(Renderable);
   });
 
@@ -12,16 +12,22 @@ describe('html()', () => {
     const cb = (b: Tags) => {
       b.div();
     };
-    const result = html(cb);
+    const result = build(cb);
     expect(result._cb).to.equal(cb);
   });
 
   it('does not execute the callback immediately', () => {
     let called = false;
-    html(() => {
+    build(() => {
       called = true;
     });
     expect(called).to.be.false;
+  });
+
+  it('keeps the deprecated html() alias working', () => {
+    const result = html(() => {});
+
+    expect(result).to.be.instanceOf(Renderable);
   });
 });
 
@@ -39,7 +45,7 @@ describe('render()', () => {
 
   it('appends elements from the template to the root', () => {
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ textContent: 'hello' });
       }),
       container,
@@ -50,7 +56,7 @@ describe('render()', () => {
 
   it('returns void', () => {
     const result = render(
-      html(() => {}),
+      build(() => {}),
       container,
     );
     expect(result).to.be.undefined;
@@ -58,7 +64,7 @@ describe('render()', () => {
 
   it('reuses the same builder instance across renders to the same root', () => {
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ id: 'first' });
       }),
       container,
@@ -66,7 +72,7 @@ describe('render()', () => {
     const el = container.firstElementChild;
 
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ id: 'first', className: 'updated' });
       }),
       container,
@@ -80,13 +86,13 @@ describe('render()', () => {
     document.body.appendChild(root2);
 
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ textContent: 'root1' });
       }),
       container,
     );
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ textContent: 'root2' });
       }),
       root2,
@@ -100,7 +106,7 @@ describe('render()', () => {
 
   it('removes elements no longer in the template', () => {
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ id: 'a' });
         div({ id: 'b' });
       }),
@@ -109,7 +115,7 @@ describe('render()', () => {
     expect(container.children.length).to.equal(2);
 
     render(
-      html(({ div }) => {
+      build(({ div }) => {
         div({ id: 'a' });
       }),
       container,
@@ -121,7 +127,7 @@ describe('render()', () => {
   it('passes a Reconciler to the callback', () => {
     let captured: unknown;
     render(
-      html((b) => {
+      build((b) => {
         captured = b;
       }),
       container,
@@ -135,7 +141,7 @@ describe('render()', () => {
     const shadow = host.attachShadow({ mode: 'open' });
 
     render(
-      html(({ span }) => {
+      build(({ span }) => {
         span({ textContent: 'in shadow' });
       }),
       shadow,
@@ -159,7 +165,7 @@ describe('getReconciler()', () => {
     let captured: Reconciler | null = null;
 
     render(
-      html(() => {
+      build(() => {
         captured = getReconciler();
       }),
       container,
@@ -173,7 +179,7 @@ describe('getReconciler()', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     render(
-      html(() => {}),
+      build(() => {}),
       container,
     );
     expect(() => getReconciler()).to.throw();
@@ -193,7 +199,7 @@ describe('tags', () => {
     document.body.appendChild(container);
 
     render(
-      html(() => {
+      build(() => {
         const { div, span } = tags;
         div({}, () => {
           span({ textContent: 'via tags' });
@@ -211,7 +217,7 @@ describe('tags', () => {
     document.body.appendChild(container);
 
     render(
-      html(() => {
+      build(() => {
         const { ul, li } = tags;
         ul({}, () => {
           li({ textContent: 'one' });

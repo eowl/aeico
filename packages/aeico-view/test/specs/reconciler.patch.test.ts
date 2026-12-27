@@ -1,7 +1,7 @@
 import { expect } from '@esm-bundle/chai';
 import Reconciler from '../../src/reconciler.js';
 
-describe('Reconciler - build()', () => {
+describe('Reconciler - patch()', () => {
   let builder: Reconciler;
   let container: HTMLDivElement;
 
@@ -21,7 +21,7 @@ describe('Reconciler - build()', () => {
       container.innerHTML = '<div id="test">Initial</div>';
       const originalDiv = container.firstElementChild;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'test', textContent: 'Updated' });
       });
 
@@ -32,7 +32,7 @@ describe('Reconciler - build()', () => {
     it('creates new elements when tags do not match', () => {
       container.innerHTML = '<span>Old</span>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'New' });
       });
 
@@ -40,10 +40,10 @@ describe('Reconciler - build()', () => {
       expect(container.querySelector('span')).to.be.null;
     });
 
-    it('removes extra elements after build', () => {
+    it('removes extra elements after patch', () => {
       container.innerHTML = '<div>1</div><div>2</div><div>3</div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'A' });
         builder.div({ textContent: 'B' });
       });
@@ -56,7 +56,7 @@ describe('Reconciler - build()', () => {
     it('updates element attributes', () => {
       container.innerHTML = '<div class="old" data-value="1">Text</div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ className: 'new', 'data-value': '2', textContent: 'Updated' });
       });
 
@@ -73,7 +73,7 @@ describe('Reconciler - build()', () => {
       container.innerHTML = '<div data-key="item-1">Item 1</div>';
       const original = container.firstElementChild;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'item-1', textContent: 'Updated Item 1' });
       });
 
@@ -95,7 +95,7 @@ describe('Reconciler - build()', () => {
       const originalB = container.querySelector('[data-key="b"]');
       const originalC = container.querySelector('[data-key="c"]');
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'c', textContent: 'C' });
         builder.div({ key: 'a', textContent: 'A' });
         builder.div({ key: 'b', textContent: 'B' });
@@ -109,7 +109,7 @@ describe('Reconciler - build()', () => {
     it('adds new elements with keys', () => {
       container.innerHTML = '<div data-key="a">A</div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'a', textContent: 'A' });
         builder.div({ key: 'b', textContent: 'B' });
         builder.div({ key: 'c', textContent: 'C' });
@@ -127,7 +127,7 @@ describe('Reconciler - build()', () => {
         <div data-key="c">C</div>
       `;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'a', textContent: 'A' });
         builder.div({ key: 'c', textContent: 'C' });
       });
@@ -142,7 +142,7 @@ describe('Reconciler - build()', () => {
         <div>Non-keyed</div>
       `;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'New Non-keyed' });
         builder.div({ key: 'keyed', textContent: 'Updated Keyed' });
       });
@@ -153,7 +153,7 @@ describe('Reconciler - build()', () => {
     });
 
     it('ignores key prop in DOM attributes', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'test', className: 'test-class' });
       });
 
@@ -173,7 +173,7 @@ describe('Reconciler - build()', () => {
         </div>
       `;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'outer' }, () => {
           builder.span({ id: 'inner', textContent: 'New' });
         });
@@ -196,7 +196,7 @@ describe('Reconciler - build()', () => {
         </div>
       `;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'level1' }, () => {
           builder.div({ id: 'level2' }, () => {
             builder.div({ id: 'level3', textContent: 'Updated Deep' });
@@ -210,7 +210,7 @@ describe('Reconciler - build()', () => {
     it('clears children when no callback provided', () => {
       container.innerHTML = '<div><span>Child</span></div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div(); // No callback
       });
 
@@ -223,7 +223,7 @@ describe('Reconciler - build()', () => {
     // DIFF UPDATE: when parent has textContent prop, children are still reused instead of being cleared by textContent
     it('does not break textContent with children (skipTextContent)', () => {
       // First render
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ className: 'wrapper' }, () => {
           builder.span({ textContent: 'child 1' });
           builder.span({ textContent: 'child 2' });
@@ -234,7 +234,7 @@ describe('Reconciler - build()', () => {
       const span2 = wrapper.children[1];
 
       // Second render: children should be reused, not destroyed by textContent
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ className: 'wrapper', textContent: 'ignored' }, () => {
           builder.span({ textContent: 'updated 1' });
           builder.span({ textContent: 'updated 2' });
@@ -253,7 +253,7 @@ describe('Reconciler - build()', () => {
       container.textContent = 'Old text';
       const originalTextNode = container.firstChild;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.text('New text');
       });
 
@@ -264,7 +264,7 @@ describe('Reconciler - build()', () => {
     it('creates text node when element is at cursor', () => {
       container.innerHTML = '<div>Element</div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.text('Text node');
       });
 
@@ -273,14 +273,14 @@ describe('Reconciler - build()', () => {
     });
 
     it('mixes text nodes and elements', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.text('Before ');
         builder.span({ textContent: 'Element' });
         builder.text(' After');
       });
 
       // Second pass: update all
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.text('Updated before ');
         builder.span({ textContent: 'Updated element' });
         builder.text(' Updated after');
@@ -293,9 +293,9 @@ describe('Reconciler - build()', () => {
     });
   });
 
-  describe('node() in build context', () => {
+  describe('node() in patch context', () => {
     it('inserts existing node at cursor position', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'first' });
         const p = document.createElement('p');
         p.textContent = 'injected';
@@ -309,7 +309,7 @@ describe('Reconciler - build()', () => {
     });
 
     it('inserts fragment and advances cursor correctly', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         const frag = builder.fragment(() => {
           builder.span({ textContent: 'from frag 1' });
           builder.span({ textContent: 'from frag 2' });
@@ -327,7 +327,7 @@ describe('Reconciler - build()', () => {
 
   describe('Edge cases', () => {
     it('fragment does not corrupt parent cursor', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'before' });
         const frag = builder.fragment(() => {
           builder.span({ textContent: 'frag child' });
@@ -344,11 +344,11 @@ describe('Reconciler - build()', () => {
   });
 
   describe('Event listeners', () => {
-    // DIFF UPDATE: elements are reused (not recreated), so event listeners bound before build remain effective
+    // DIFF UPDATE: elements are reused (not recreated), so event listeners bound before patch remain effective
     it('event listeners work on reused elements', (done) => {
       container.innerHTML = '<button>Old</button>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.button({
           textContent: 'New',
           '@click': () => done(),
@@ -359,13 +359,13 @@ describe('Reconciler - build()', () => {
     });
   });
 
-  describe('SVG in build context', () => {
+  describe('SVG in patch context', () => {
     it('works with SVG elements', () => {
       container.innerHTML = '<svg><circle cx="50" cy="50" r="40"></circle></svg>';
       const originalSvg = container.firstElementChild;
       const originalCircle = originalSvg?.firstElementChild;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.svg({}, () => {
           builder.circle({ cx: '60', cy: '60', r: '50' });
         });
@@ -378,10 +378,10 @@ describe('Reconciler - build()', () => {
   });
 
   describe('Edge cases', () => {
-    it('handles empty build', () => {
+    it('handles empty patch', () => {
       container.innerHTML = '<div>Content</div>';
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         // Don't create any elements
       });
 
@@ -391,7 +391,7 @@ describe('Reconciler - build()', () => {
     // DIFF UPDATE: multiple consecutive builds always reuse the same set of nodes, not recreated
     it('multiple consecutive builds reconcile correctly', () => {
       // Render 1
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'a', textContent: 'v1' });
         builder.div({ key: 'b', textContent: 'v1' });
       });
@@ -399,7 +399,7 @@ describe('Reconciler - build()', () => {
       const b = container.querySelector('[data-key="b"]');
 
       // Render 2
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ key: 'a', textContent: 'v2' });
         builder.div({ key: 'b', textContent: 'v2' });
       });
@@ -416,18 +416,18 @@ describe('Reconciler - build()', () => {
     it('does not accumulate duplicate listeners on reused elements', () => {
       let callCount = 0;
 
-      // First build
-      builder.build(container, () => {
+      // First patch
+      builder.patch(container, () => {
         builder.button({ '@click': () => callCount++ });
       });
 
-      // Second build with new handler
-      builder.build(container, () => {
+      // Second patch with new handler
+      builder.patch(container, () => {
         builder.button({ '@click': () => callCount++ });
       });
 
-      // Third build with yet another handler
-      builder.build(container, () => {
+      // Third patch with yet another handler
+      builder.patch(container, () => {
         builder.button({ '@click': () => callCount++ });
       });
 
@@ -438,11 +438,11 @@ describe('Reconciler - build()', () => {
     it('replaces old handler with new handler', () => {
       const calls: string[] = [];
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.button({ '@click': () => calls.push('old') });
       });
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.button({ '@click': () => calls.push('new') });
       });
 
@@ -454,21 +454,21 @@ describe('Reconciler - build()', () => {
   describe('Boolean attribute removal', () => {
     it('removes boolean attribute when changed to false', () => {
       // First render: disabled
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ disabled: true });
       });
       const input = container.querySelector('input')!;
       expect(input.hasAttribute('disabled')).to.be.true;
 
       // Second render: not disabled
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ disabled: false });
       });
       expect(input.hasAttribute('disabled')).to.be.false;
     });
 
     it('toggles multiple boolean attributes', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ disabled: true, required: true, readonly: true });
       });
       const input = container.querySelector('input')!;
@@ -476,7 +476,7 @@ describe('Reconciler - build()', () => {
       expect(input.hasAttribute('required')).to.be.true;
       expect(input.hasAttribute('readonly')).to.be.true;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ disabled: false, required: true, readonly: false });
       });
       expect(input.hasAttribute('disabled')).to.be.false;
@@ -487,7 +487,7 @@ describe('Reconciler - build()', () => {
 
   describe('Stale prop removal (propsCache)', () => {
     it('removes attributes that disappear between renders', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'box', title: 'hello', 'data-x': '1' });
       });
       const div = container.firstElementChild!;
@@ -495,7 +495,7 @@ describe('Reconciler - build()', () => {
       expect(div.getAttribute('title')).to.equal('hello');
       expect(div.getAttribute('data-x')).to.equal('1');
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'box' });
       });
       expect(div.getAttribute('id')).to.equal('box');
@@ -504,13 +504,13 @@ describe('Reconciler - build()', () => {
     });
 
     it('removes class when className prop disappears', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ className: 'active big' });
       });
       const div = container.firstElementChild!;
       expect(div.getAttribute('class')).to.equal('active big');
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({});
       });
       expect(div.hasAttribute('class')).to.be.false;
@@ -518,7 +518,7 @@ describe('Reconciler - build()', () => {
 
     it('removes stale event listener when event prop disappears', () => {
       let called = false;
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.button({
           '@click': () => {
             called = true;
@@ -526,7 +526,7 @@ describe('Reconciler - build()', () => {
         });
       });
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.button({});
       });
 
@@ -535,7 +535,7 @@ describe('Reconciler - build()', () => {
     });
 
     it('removes stale boolean attribute when prop disappears entirely', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ disabled: true, required: true });
       });
       const input = container.querySelector('input')!;
@@ -543,7 +543,7 @@ describe('Reconciler - build()', () => {
       expect(input.hasAttribute('required')).to.be.true;
 
       // Only keep required, drop disabled entirely
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.input({ required: true });
       });
       expect(input.hasAttribute('disabled')).to.be.false;
@@ -552,7 +552,7 @@ describe('Reconciler - build()', () => {
 
     // DIFF UPDATE: _propsCache persists across renders, and when props are unchanged, all DOM writes are skipped
     it('skips DOM writes when props are identical across renders', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'stable', title: 'same' });
       });
       const div = container.firstElementChild!;
@@ -565,7 +565,7 @@ describe('Reconciler - build()', () => {
         origSetAttr(...args);
       };
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ id: 'stable', title: 'same' });
       });
 
@@ -573,13 +573,13 @@ describe('Reconciler - build()', () => {
     });
 
     it('does not remove style attribute when style prop disappears', () => {
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ style: { color: 'red' } });
       });
       const div = container.firstElementChild as HTMLElement;
       expect(div.style.color).to.equal('red');
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({});
       });
       // Verify element was reused

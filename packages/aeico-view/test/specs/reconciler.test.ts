@@ -183,13 +183,13 @@ describe('Reconciler', () => {
         const container = document.createElement('div');
         document.body.appendChild(container);
 
-        builder.build(container, () => {
+        builder.patch(container, () => {
           builder.div({ style: { '--foo': '42px' } });
         });
         const el = container.firstElementChild as HTMLElement;
         expect(el.style.getPropertyValue('--foo')).to.equal('42px');
 
-        builder.build(container, () => {
+        builder.patch(container, () => {
           builder.div({});
         });
         expect(el.style.getPropertyValue('--foo')).to.equal('');
@@ -287,7 +287,7 @@ describe('Reconciler', () => {
         const root = document.createElement('div');
         let firstCalled = false;
 
-        builder.build(root, () => {
+        builder.patch(root, () => {
           builder.button({
             '@click': () => {
               firstCalled = true;
@@ -295,7 +295,7 @@ describe('Reconciler', () => {
           });
         });
 
-        builder.build(root, () => {
+        builder.patch(root, () => {
           builder.button({
             '@click': () => {
               expect(firstCalled).to.be.false;
@@ -310,7 +310,7 @@ describe('Reconciler', () => {
         const root = document.createElement('div');
         let called = false;
 
-        builder.build(root, () => {
+        builder.patch(root, () => {
           builder.button({
             '@click': () => {
               called = true;
@@ -318,7 +318,7 @@ describe('Reconciler', () => {
           });
         });
 
-        builder.build(root, () => {
+        builder.patch(root, () => {
           builder.button({});
         });
         (root.firstChild as HTMLElement).click();
@@ -570,16 +570,16 @@ describe('Reconciler', () => {
       expect(button.tagName).to.equal('BUTTON');
     });
 
-    it('custom element is reused by build() reconciliation', () => {
+    it('custom element is reused by patch() reconciliation', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any).aeButton({ id: 'btn1' });
       });
       const original = container.firstElementChild;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any).aeButton({ id: 'btn1', color: 'primary' });
       });
 
@@ -846,13 +846,13 @@ describe('Reconciler', () => {
       const obj1 = { value: 'first' };
       const obj2 = { value: 'second' };
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({ data: obj1 });
       });
       const el = container.firstElementChild as HTMLElement & { data: object | null };
       expect(el.data).to.equal(obj1);
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({ data: obj2 });
       });
       expect(container.firstElementChild).to.equal(el);
@@ -868,7 +868,7 @@ describe('Reconciler', () => {
       const obj = { value: 'same' };
       let assignCount = 0;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({ data: obj });
       });
 
@@ -883,7 +883,7 @@ describe('Reconciler', () => {
         configurable: true,
       });
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({ data: obj });
       });
 
@@ -897,13 +897,13 @@ describe('Reconciler', () => {
 
       const obj = { value: 'hello' };
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({ data: obj });
       });
       const el = container.firstElementChild as HTMLElement & { data: object | null };
       expect(el.data).to.equal(obj);
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         (builder as any)['test-obj-element']({});
       });
       expect(el.data).to.be.null;
@@ -940,7 +940,7 @@ describe('Reconciler', () => {
       document.body.appendChild(container);
       let detachedEl: HTMLElement | null = null;
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'in context' });
         detachedEl = builder.detached(() =>
           builder.span({ textContent: 'detached' }),
@@ -961,7 +961,7 @@ describe('Reconciler', () => {
       const container = document.createElement('div');
       document.body.appendChild(container);
 
-      builder.build(container, () => {
+      builder.patch(container, () => {
         builder.div({ textContent: 'before' });
         builder.detached(() => builder.span());
         builder.div({ textContent: 'after' });

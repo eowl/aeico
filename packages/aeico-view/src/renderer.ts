@@ -1,7 +1,7 @@
 import Reconciler, { type Tags } from './reconciler';
 
 /**
- * Renderable - opaque wrapper produced by `html()`.
+ * Renderable - opaque wrapper produced by `build()`.
  *
  * Holds the render callback that will be executed when `render()` applies
  * the template to a DOM root.  This object is intentionally opaque to
@@ -29,7 +29,7 @@ class Renderer {
    * Active engine - what {@link getReconciler} returns.
    *
    * Only ever set by {@link render} to a real {@link Reconciler}, because it
-   * exposes engine-level capabilities (`build`, `detached`) that a plain tag
+   * exposes engine-level capabilities (`patch`, `detached`) that a plain tag
    * provider cannot implement.  Kept separate from {@link _activeProvider} so
    * installing a non-DOM provider never makes `getReconciler()` lie.
    */
@@ -93,7 +93,7 @@ class Renderer {
    *
    * Scope: sets the tag provider **only**.  It does not install an engine, so
    * {@link getReconciler} keeps throwing inside `fn` unless a `render()` is
-   * already in progress - a plain provider cannot serve `build`/`detached`.
+   * already in progress - a plain provider cannot serve `patch`/`detached`.
    *
    * Stack-safe and exception-safe.  Synchronous only (like {@link render}).
    *
@@ -115,14 +115,14 @@ class Renderer {
   /**
    * Declare a render structure as a reusable {@link Renderable}.
    *
-   * `html` is a **callback DSL**, not a tagged template literal. The callback
+   * `build` is a **callback DSL**, not a tagged template literal. The callback
    * receives the active {@link Tags} view whose tag helpers (`div`, `span`, …)
    * can be destructured. The callback is **not** executed immediately - it is
    * deferred until {@link render} applies it to a DOM root.
    *
    * **Prop syntax cheat-sheet:**
    * ```typescript
-   * html(({ div, button, input, svg, circle }) => {
+   * build(({ div, button, input, svg, circle }) => {
    *   // Static string class
    *   div({ className: 'card' }, () => {
    *
@@ -154,12 +154,19 @@ class Renderer {
    * @param cb - Tags callback that describes the desired DOM tree.
    * @returns An opaque {@link Renderable} to pass to {@link render}.
    */
-  html = (cb: (tags: Tags) => void): Renderable => {
+  build = (cb: (tags: Tags) => void): Renderable => {
     return new Renderable(cb);
   };
 
   /**
-   * Apply a {@link Renderable} (produced by {@link html}) to a DOM root node.
+   * @deprecated Use `build()` instead. Retained as an alias for backwards compatibility.
+   */
+  html = (cb: (tags: Tags) => void): Renderable => {
+    return this.build(cb);
+  };
+
+  /**
+   * Apply a {@link Renderable} (produced by {@link build}) to a DOM root node.
    *
    * A `Reconciler` instance is cached per root, so repeated calls with the
    * same root reuse the same instance and only patch nodes that changed
@@ -169,10 +176,10 @@ class Renderer {
    * also be used standalone to drive any DOM node:
    *
    * ```typescript
-   * import { html, render } from 'aeico-view'
+   * import { build, render } from 'aeico-view'
    *
    * const app = (count: number) =>
-   *   html(({ div, button, span }) => {
+   *   build(({ div, button, span }) => {
    *     div({}, () => {
    *       button({ '@click': () => render(app(count - 1), root), textContent: '-' })
    *       span({ textContent: String(count) })
@@ -201,7 +208,7 @@ class Renderer {
     this._activeEngine = reconciler;
 
     try {
-      reconciler.build(root, () => renderable._cb(reconciler));
+      reconciler.patch(root, () => renderable._cb(reconciler));
     } finally {
       this._activeProvider = prevProvider;
       this._activeEngine = prevEngine;
@@ -209,7 +216,7 @@ class Renderer {
   };
 }
 
-export const { html, render, getReconciler, tags, withTags } = new Renderer();
+export const { build, html, render, getReconciler, tags, withTags } = new Renderer();
 
 /**
  * @internal - Returns the render callback stored inside a {@link Renderable}.
