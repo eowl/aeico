@@ -65,6 +65,20 @@ locale.update('zh-CN', { hello: '你好' });
 console.log(t('hello', 'Hello')); // "你好"
 ```
 
+## Agent Skills
+
+Official [Agent Skills](https://agentskills.io/) live in [`skills/`](skills/README.md) — one per package (`aeico`, `aeico-element`, `aeico-view`, `aeico-ssr`, `aeico-localize`, `aeico-signals`). Install them into your project so your AI coding agent knows how to use Aeico:
+
+```bash
+# All Aeico skills
+npx skills add <owner>/aeico
+
+# Only the packages you use
+npx skills add <owner>/aeico --skill aeico-element aeico-view
+```
+
+See [`skills/README.md`](skills/README.md) for manual install targets (`.claude/skills`, `.github/skills`, `.cursor/skills`) and how skills are loaded on demand.
+
 ## Development
 
 ```bash
@@ -72,11 +86,16 @@ console.log(t('hello', 'Hello')); // "你好"
 npm install
 
 # Build all packages
-npm run build --workspaces
+npm run build
 
 # Test all packages
-npm run test --workspaces --if-present
+npm run test
+
+# Validate the agent skills (frontmatter + references)
+npm run skills:check
 ```
+
+Contributors using an AI coding agent should read [`AGENTS.md`](AGENTS.md).
 
 ## License
 [MIT](LICENSE) 2026 Eowl

@@ -30,6 +30,9 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      - name: Check agent skills
+        run: npm run skills:check
+
       - name: Lint
         run: npm run lint
 
