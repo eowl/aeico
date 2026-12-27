@@ -22,7 +22,7 @@ npm install aeico-localize
 ```typescript
 import { locale, t } from 'aeico-localize'
 import { AeicoElement } from 'aeico-element'
-import { html } from 'aeico-view'
+import { build } from 'aeico-view'
 
 // 1. Load translations once (e.g. app entry point)
 locale.update('zh-CN', {
@@ -33,7 +33,7 @@ locale.update('zh-CN', {
 // 2. Use in any component render()
 class MyForm extends AeicoElement {
   override render() {
-    return html(({ div, button }) => {
+    return build(({ div, button }) => {
       div({}, () => {
         button({ textContent: t('buttons.save', 'Save') })
         button({ textContent: t('buttons.cancel', 'Cancel') })

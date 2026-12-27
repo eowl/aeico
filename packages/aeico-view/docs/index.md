@@ -12,7 +12,7 @@ npm install aeico-view
 
 | Export | Description |
 |---|---|
-| `html(cb)` | Declare a render structure; returns a `Renderable` |
+| `build(cb)` | Declare a render structure; returns a `Renderable` (the old `html` name is a deprecated alias) |
 | `render(renderable, root)` | Apply a `Renderable` to a DOM node (incremental) |
 | `tags` | Proxy giving access to tag helpers outside a callback |
 | `getReconciler()` | Access the active `Reconciler` inside a `render()` context |
@@ -21,7 +21,7 @@ npm install aeico-view
 ## Reconciler methods
 
 Beyond tag helpers (`div`, `span`, `button`, …), the reconciler also exposes utility
-methods that are available inside any `html()` callback:
+methods that are available inside any `build()` callback:
 
 | Method | Description |
 |---|---|
@@ -37,7 +37,7 @@ Inserts or reconciles a `Text` node. Inside a build context, the existing text n
 the cursor is reused and its content is updated only when changed:
 
 ```typescript
-html(({ div, span, text }) => {
+build(({ div, span, text }) => {
   div({}, () => {
     span({ className: 'label' })
     text('Hello world')  // appends a Text node as sibling of the span
@@ -55,7 +55,7 @@ Inserts a pre-built `Node` (or `DocumentFragment`) into the current parent and a
 the cursor by the correct number of top-level nodes:
 
 ```typescript
-html(({ div, node }) => {
+build(({ div, node }) => {
   div({}, () => {
     const prebuilt = document.createElement('span')
     prebuilt.textContent = 'Injected'
@@ -74,7 +74,7 @@ Runs `cb` inside a bare `DocumentFragment` and returns the populated fragment.
 Elements inside the callback are always freshly appended — no cursor-based reconciliation:
 
 ```typescript
-html(({ div, fragment, span }) => {
+build(({ div, fragment, span }) => {
   const frag = fragment(() => {
     span({ textContent: 'Static' })
     span({ textContent: 'Content' })
@@ -86,7 +86,7 @@ html(({ div, fragment, span }) => {
 ```
 
 Use `fragment()` for one-time subtree construction (e.g. initial content, template
-cloning). Not suitable for re-renderable components — use an `html()` callback instead.
+cloning). Not suitable for re-renderable components — use a `build()` callback instead.
 
 ### `detached(fn)` — escape the build context
 
@@ -96,9 +96,9 @@ cursor advancement), then restores the previous context.  Elements created insid
 are not reconciled and not attached - `fn`'s return value hands them to you:
 
 ```typescript
-import { getReconciler, html, render } from 'aeico-view'
+import { getReconciler, build, render } from 'aeico-view'
 
-html(({ div, button }) => {
+build(({ div, button }) => {
   div({}, () => {
     button({
       textContent: 'Add',
@@ -125,7 +125,7 @@ Creates or reconciles an element when the tag name is not known at compile time.
 Supports the same `(props?, cb?)` / `(cb)` overloads as the Proxy tag helpers:
 
 ```typescript
-html(({ el, div }) => {
+build(({ el, div }) => {
   const tag = isHeading ? 'h1' : 'p'
   el(tag, { textContent: 'Dynamic heading' })
 
@@ -138,12 +138,12 @@ html(({ el, div }) => {
 Prefer the Proxy shorthand (`builder.div(…)`) for statically known tags. Use `el()`
 only when the tag name is determined at runtime.
 
-## `html()` - declare structure
+## `build()` - declare structure
 
 ```typescript
-import { html } from 'aeico-view'
+import { build } from 'aeico-view'
 
-const tpl = html(({ div, span, button }) => {
+const tpl = build(({ div, span, button }) => {
   div({ className: 'card' }, () => {
     span({ textContent: 'Hello' })
     button({ '@click': () => alert('hi'), textContent: 'Click' })
@@ -152,17 +152,19 @@ const tpl = html(({ div, span, button }) => {
 ```
 
 The callback is **not** executed immediately. It runs when passed to `render()`.
+`build` is a callback DSL, not a tagged template literal; `html` remains as a deprecated alias.
+The callback receives every HTML/SVG tag helper, including document-level `html`, `head`, and `body` via `tags.html(...)` / `el('html')`; `Reconciler.patch(root, block)` applies a render pass.
 
 ## `render()` - apply to DOM
 
 ```typescript
-import { html, render } from 'aeico-view'
+import { build, render } from 'aeico-view'
 
 const root = document.getElementById('app')!
 
 function update(count: number) {
   render(
-    html(({ div, button, span }) => {
+    build(({ div, button, span }) => {
       div({}, () => {
         button({ '@click': () => update(count - 1), textContent: '-' })
         span({ textContent: String(count) })
@@ -214,7 +216,7 @@ Only the tag provider is set - `getReconciler()` still throws inside the callbac
 import { getReconciler } from 'aeico-view'
 
 function renderList(items: string[]) {
-  // Call inside an html() callback or render()
+  // Call inside a build() callback or render()
   const { ul, li } = getReconciler()
   ul({}, () => items.forEach(item => li({ textContent: item })))
 }
@@ -226,6 +228,6 @@ function renderList(items: string[]) {
   the rendered node count, not the full tree.
 - Per-root caching - each root node gets its own `Reconciler` stored in a `WeakMap`; GC
   handles cleanup automatically.
-- Not a tagged template literal - `html` is a callback DSL with full TypeScript type safety.
+- Not a tagged template literal - `build` is a callback DSL with full TypeScript type safety.
 - Event handlers are assigned via direct property assignment (`el.onclick = fn`), not
   `addEventListener`. Use `this.listen()` inside lifecycle hooks for managed listeners.

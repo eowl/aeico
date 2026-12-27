@@ -2,7 +2,7 @@ import { getCallback, withTags, type Renderable, type Tags } from 'aeico-view';
 import { HtmlSerializer } from './html-serializer';
 
 /**
- * Serialize a `Renderable` (produced by `html()`) to an HTML string.
+ * Serialize a `Renderable` (produced by `build()`) to an HTML string.
  *
  * Runs entirely in the current environment without any DOM API dependency -
  * safe to call in Node.js, Edge Runtime, or at build time (SSG).
@@ -11,7 +11,7 @@ import { HtmlSerializer } from './html-serializer';
  * import { html } from 'aeico-view';
  * import { renderHtml } from 'aeico-ssr';
  *
- * const template = html(({ div, span }) => {
+ * const template = build(({ div, span }) => {
  *   div({ className: 'box' }, () => {
  *     span({ text: 'Hello SSR' });
  *   });

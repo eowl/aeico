@@ -1,6 +1,6 @@
 # aeico-ssr
 
-Server-side rendering for [Aeico](../../README.md) - serialize `html()` templates and Aeico components to HTML strings without any DOM dependency.
+Server-side rendering for [Aeico](../../README.md) - serialize `build()` templates and Aeico components to HTML strings without any DOM dependency.
 
 Safe to use in Node.js, Edge Runtime (Cloudflare Workers, Vercel Edge Functions), and at build time (SSG).
 
@@ -27,13 +27,13 @@ npm install aeico-ssr
 
 ### `renderHtml(renderable)`
 
-Serializes a `Renderable` (produced by `html()`) to an HTML string.
+Serializes a `Renderable` (produced by `build()`) to an HTML string.
 
 ```ts
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 import { renderHtml } from 'aeico-ssr';
 
-const result = html(({ div, span }) => {
+const result = build(({ div, span }) => {
   div({ className: 'card' }, () => {
     span({ text: 'Hello SSR' });
   });
@@ -124,14 +124,14 @@ A tag name without a hyphen (invalid custom element name) causes `renderToString
 
 #### Slot content
 
-Pass an `html()` `Renderable` as the optional third argument to inject light DOM children into the host element.  These children are distributed into the component's `<slot>` elements by the browser at parse time.
+Pass an `build()` `Renderable` as the optional third argument to inject light DOM children into the host element.  These children are distributed into the component's `<slot>` elements by the browser at parse time.
 
 ```ts
-import { html } from 'aeico-view';
+import { build } from 'aeico-view';
 import { renderToString } from 'aeico-ssr';
 import { AeNavbar } from './ae-navbar';
 
-renderToString(AeNavbar, { siteTitle: 'Docs' }, html(({ a }) => {
+renderToString(AeNavbar, { siteTitle: 'Docs' }, build(({ a }) => {
   a({ slot: 'brand', href: '/', text: 'Docs' });
   a({ slot: 'start', href: '/guide', text: 'Guide' });
 }));
@@ -145,7 +145,7 @@ renderToString(AeNavbar, { siteTitle: 'Docs' }, html(({ a }) => {
 Because the third argument is a plain `Renderable`, it can be defined once and reused across many `renderToString` calls:
 
 ```ts
-const navSlot = html(({ a }) => {
+const navSlot = build(({ a }) => {
   a({ slot: 'brand', href: '/', text: siteTitle });
   for (const item of navItems) {
     a({ slot: 'start', href: item.href, text: item.label });
@@ -228,7 +228,7 @@ class ProductCard extends AeicoBase {
   }
 
   protected render() {
-    return html(({ span }) => span({ text: this.formattedPrice })); // undefined in SSR
+    return build(({ span }) => span({ text: this.formattedPrice })); // undefined in SSR
   }
 }
 ```
@@ -240,7 +240,7 @@ The fix is to make `render()` a **pure function of props**. Two idiomatic approa
 ```ts
 protected render() {
   const formatted = `¥${((this.rawPrice ?? 0) / 100).toFixed(2)}`;
-  return html(({ span }) => span({ text: formatted }));
+  return build(({ span }) => span({ text: formatted }));
 }
 ```
 
@@ -256,7 +256,7 @@ static computed = {
 declare formattedPrice: string;
 
 protected render() {
-  return html(({ span }) => span({ text: this.formattedPrice })); // works in both SSR and browser
+  return build(({ span }) => span({ text: this.formattedPrice })); // works in both SSR and browser
 }
 ```
 
@@ -271,7 +271,7 @@ get formattedPrice() {
 }
 
 protected render() {
-  return html(({ span }) => span({ text: this.formattedPrice })); // works in both SSR and browser
+  return build(({ span }) => span({ text: this.formattedPrice })); // works in both SSR and browser
 }
 ```
 
@@ -321,7 +321,7 @@ Event handlers (`@…` props) are stripped entirely and never appear in the outp
 
 | | `renderHtml` | `renderToString` |
 |---|---|---|
-| Input | `Renderable` (from `html()`) | Component class + props |
+| Input | `Renderable` (from `build()`) | Component class + props |
 | Output | HTML fragment | Complete host element HTML |
 | Host tag | not included | Yes included |
 | Reflected attrs | No | Yes |

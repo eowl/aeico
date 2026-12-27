@@ -1,6 +1,6 @@
 ---
 name: aeico-view
-description: Use when rendering DOM with aeico-view — html() callback DSL, render(), Reconciler, tags, getReconciler, withTags. Covers props syntax (className, style, text/textContent, @event handlers, keyed lists), custom element tag helpers, el(), text(), node(), fragment(), SVG.
+description: Use when rendering DOM with aeico-view — build() callback DSL, render(), Reconciler, tags, getReconciler, withTags. Covers props syntax (className, style, text/textContent, @event handlers, keyed lists), custom element tag helpers, el(), text(), node(), fragment(), SVG.
 ---
 
 # aeico-view
@@ -13,19 +13,19 @@ Detailed references: `references/props-syntax.md` (prop syntax, events, SVG, cus
 
 | Export | Signature | Description |
 |---|---|---|
-| `html` | `(cb: (t: Tags) => void) => Renderable` | Declares a render template; the callback does **not** run until `render()` |
+| `build` | `(cb: (t: Tags) => void) => Renderable` | Declares a render template; the callback does **not** run until `render()` |
 | `render` | `(renderable: Renderable, root: Node) => void` | Applies a template to a root node (any `Node`, including `ShadowRoot`); repeated calls reuse the cached `Reconciler` |
-| `tags` | proxy | Tag helpers outside the `html()` callback; must be accessed inside an active render context |
+| `tags` | proxy | Tag helpers outside the `build()` callback; must be accessed inside an active render context |
 | `getReconciler` | `() => Reconciler` | Active reconciler inside a `render()` — throws outside a render context |
 | `withTags` | `(provider: Tags, fn: () => T) => T` | Serves the `tags` proxy from a custom provider (SSR / tests); does **not** install a render engine |
-| `Reconciler` | class | Low-level reconciler (`Tags` superset, plus `build`, `detached`) |
+| `Reconciler` | class | Low-level reconciler (`Tags` superset, plus `patch`, `detached`) |
 
 ## Basic usage
 
 ```ts
-import { html, render } from 'aeico-view';
+import { build, render } from 'aeico-view';
 
-const tpl = html(({ div, span, button }) => {
+const tpl = build(({ div, span, button }) => {
   div({ className: 'card' }, () => {
     span({ text: 'Hello world' });
     button({ text: 'Click me', '@click': () => alert('hi') });
@@ -35,11 +35,11 @@ const tpl = html(({ div, span, button }) => {
 render(tpl, document.querySelector('#app')!);
 ```
 
-`html()` takes a **callback**, not a tagged template. Every HTML/SVG tag is a method on the callback argument; overloads are `(props?, cb?)` and `(cb)`.
+`build()` takes a **callback**, not a tagged template. Every HTML/SVG tag is a method on the callback argument; overloads are `(props?, cb?)` and `(cb)`.
 
 ```ts
 override render() {
-  return html(({ div, button, span }) => {
+  return build(({ div, button, span }) => {
     div({}, () => {
       button({ '@click': () => this.count++, textContent: '+' });
       span({ textContent: String(this.count) });
@@ -74,7 +74,7 @@ button({ '@click': handleClick, '@pointerenter': handleHover });
 ## Keyed lists
 
 ```ts
-html(({ ul, li }) => {
+build(({ ul, li }) => {
   ul(() => {
     for (const item of items) {
       li({ key: item.id, text: item.label });
@@ -90,7 +90,7 @@ Without `key`, nodes are reconciled by position; with `key`, existing DOM nodes 
 camelCase helpers are converted to kebab-case tag names:
 
 ```ts
-html(({ myWidget, benchRow }) => {
+build(({ myWidget, benchRow }) => {
   myWidget();   // <my-widget>
   benchRow();   // <bench-row>
 });
@@ -99,7 +99,7 @@ html(({ myWidget, benchRow }) => {
 For runtime-determined tag names use `el()`:
 
 ```ts
-html((b) => {
+build((b) => {
   b.el(isHeading ? 'h1' : 'h2', { text: title });
 });
 ```
@@ -107,7 +107,7 @@ html((b) => {
 ## Text, fragments, pre-built nodes
 
 ```ts
-html((b) => {
+build((b) => {
   b.text('plain text node');                              // Text node
   b.node(existingNodeOrFragment);                         // insert existing DOM
   const frag = b.fragment(() => {                         // one-time DocumentFragment
@@ -120,10 +120,10 @@ html((b) => {
 ## `tags` and `getReconciler()` outside the callback
 
 ```ts
-import { html, render, tags, getReconciler } from 'aeico-view';
+import { build, render, tags, getReconciler } from 'aeico-view';
 
 // `tags` must be resolved inside an active render context
-render(html(() => {
+render(build(() => {
   const { div, span } = tags;
   div(() => {
     span({ text: 'hello' });
@@ -144,7 +144,7 @@ function badge(label: string) {
 SVG-only tags switch namespace automatically:
 
 ```ts
-html(({ svg, circle, path }) => {
+build(({ svg, circle, path }) => {
   svg({ viewBox: '0 0 24 24', width: '24', height: '24' }, () => {
     circle({ cx: '12', cy: '12', r: '10', fill: 'currentColor' });
     path({ d: 'M5 12 L19 12', stroke: 'white', strokeWidth: '2' });
@@ -163,7 +163,7 @@ class MyCounter extends HTMLElement {
 
   connectedCallback() { this.#render(); }
   #render() {
-    render(html(({ button, span }) => {
+    render(build(({ button, span }) => {
       button({ text: '++', '@click': () => { this.#count++; this.#render(); } });
       span({ text: String(this.#count) });
     }), this.shadow);

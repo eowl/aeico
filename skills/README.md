@@ -8,7 +8,7 @@ Aeico's Agent Skills. Install them into your project so your AI coding agent kno
 |---|---|---|
 | [`aeico`](./aeico/SKILL.md) | `aeico` (meta package) | import from `'aeico'` — entry overview, routing to the other skills |
 | [`aeico-element`](./aeico-element/SKILL.md) | `aeico-element` | write Web Components: props, decorators, lifecycle, events, styles |
-| [`aeico-view`](./aeico-view/SKILL.md) | `aeico-view` | write templates with `html()`, `render()`, keyed lists, props syntax |
+| [`aeico-view`](./aeico-view/SKILL.md) | `aeico-view` | write templates with `build()`, `render()`, keyed lists, props syntax |
 | [`aeico-ssr`](./aeico-ssr/SKILL.md) | `aeico-ssr` | render Aeico components to HTML on the server (DSR + hydration) |
 | [`aeico-localize`](./aeico-localize/SKILL.md) | `aeico-localize` | add i18n with `t()` / `locale` |
 | [`aeico-signals`](./aeico-signals/SKILL.md) | `aeico-signals` | use the standalone TC39 Signals polyfill |

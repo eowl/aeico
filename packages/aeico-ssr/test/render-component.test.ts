@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { html, tags } from 'aeico-view';
+import { build, tags } from 'aeico-view';
 import { renderToString } from 'aeico-ssr';
 import 'aeico-ssr/shim';
 
@@ -14,7 +14,7 @@ describe('renderToString', () => {
     count?: number;
 
     render() {
-      return html(({ div }: any) => {
+      return build(({ div }: any) => {
         div({ text: String(this.count ?? 0) });
       });
     }
@@ -35,7 +35,7 @@ describe('renderToString', () => {
     label?: string;
 
     render() {
-      return html(({ p }: any) => {
+      return build(({ p }: any) => {
         p({ text: this.label ?? '' });
       });
     }
@@ -51,7 +51,7 @@ describe('renderToString', () => {
     class Unregistered {
       static props = {};
       static useShadowDOM = true;
-      render() { return html(() => {}); }
+      render() { return build(() => {}); }
     }
     assert.throws(() => renderToString(Unregistered as any), /is not registered/);
   });
@@ -61,7 +61,7 @@ describe('renderToString', () => {
       static props = {};
       static useShadowDOM = true;
       static styles = ':host { color: red }';
-      render() { return html(({ span }: any) => { span({ text: 'x' }); }); }
+      render() { return build(({ span }: any) => { span({ text: 'x' }); }); }
     }
     customElements.define('my-styled', Styled as any);
     const out = renderToString(Styled as any);
@@ -76,7 +76,7 @@ describe('renderToString', () => {
       static props = {};
       static useShadowDOM = false;
       static styles = 'p { margin: 0 }';
-      render() { return html(({ p }: any) => { p({ text: 'y' }); }); }
+      render() { return build(({ p }: any) => { p({ text: 'y' }); }); }
     }
     customElements.define('my-styled-light', StyledLight as any);
     const out = renderToString(StyledLight as any);
@@ -88,7 +88,7 @@ describe('renderToString', () => {
       static props = { value: { type: String, reflect: true } };
       static useShadowDOM = false;
       value?: string;
-      render() { return html(({ span }: any) => { span({ text: this.value ?? '' }); }); }
+      render() { return build(({ span }: any) => { span({ text: this.value ?? '' }); }); }
     }
     customElements.define('type-el', TypeEl as any);
     const out = renderToString(TypeEl as any, { value: 42 });
@@ -100,7 +100,7 @@ describe('renderToString', () => {
       static props = { count: { type: Number, reflect: true } };
       static useShadowDOM = false;
       count?: number;
-      render() { return html(({ span }: any) => { span({ text: String(this.count ?? 0) }); }); }
+      render() { return build(({ span }: any) => { span({ text: String(this.count ?? 0) }); }); }
     }
     customElements.define('num-el', NumEl as any);
     const out = renderToString(NumEl as any, { count: '7' });
@@ -112,7 +112,7 @@ describe('renderToString', () => {
       static props = { active: { type: Boolean, reflect: true } };
       static useShadowDOM = false;
       active?: boolean;
-      render() { return html(({ span }: any) => { span({ text: String(this.active) }); }); }
+      render() { return build(({ span }: any) => { span({ text: String(this.active) }); }); }
     }
     customElements.define('bool-el', BoolEl as any);
     const out = renderToString(BoolEl as any, { active: 'true' });
@@ -124,7 +124,7 @@ describe('renderToString', () => {
       static props = {};
       static useShadowDOM = false;
       render() {
-        return html(() => { tags.span({ textContent: 'via-tags' }); });
+        return build(() => { tags.span({ textContent: 'via-tags' }); });
       }
     }
     customElements.define('tags-el', TagsEl as any);
@@ -136,10 +136,10 @@ describe('renderToString', () => {
     class SlotHost {
       static props = {};
       static useShadowDOM = false;
-      render() { return html(({ p }: any) => { p({ text: 'host' }); }); }
+      render() { return build(({ p }: any) => { p({ text: 'host' }); }); }
     }
     customElements.define('slot-host', SlotHost as any);
-    const slot = html(() => { tags.a({ href: '/x', text: 'link' }); });
+    const slot = build(() => { tags.a({ href: '/x', text: 'link' }); });
     const out = renderToString(SlotHost as any, {}, slot);
     assert.equal(out, '<slot-host><p>host</p><a href="/x">link</a></slot-host>');
   });
@@ -153,7 +153,7 @@ describe('renderToString', () => {
       static useShadowDOM = false;
       visible?: string;
       internal?: string;
-      render() { return html(({ span }: any) => { span({ text: this.visible ?? '' }); }); }
+      render() { return build(({ span }: any) => { span({ text: this.visible ?? '' }); }); }
     }
     customElements.define('no-reflect-el', NoReflectEl as any);
     const out = renderToString(NoReflectEl as any, { visible: 'yes', internal: 'secret' });
@@ -166,7 +166,7 @@ describe('renderToString', () => {
       static props = { disabled: { type: Boolean, reflect: true } };
       static useShadowDOM = false;
       disabled?: boolean;
-      render() { return html(() => {}); }
+      render() { return build(() => {}); }
     }
     customElements.define('bool-presence', BoolPresence as any);
     const out = renderToString(BoolPresence as any, { disabled: true });
@@ -184,7 +184,7 @@ describe('renderToString', () => {
       b?: number;
       declare sum: number;
       render() {
-        return html(({ span }: any) => { span({ text: String((this as any).sum) }); });
+        return build(({ span }: any) => { span({ text: String((this as any).sum) }); });
       }
     }
     customElements.define('computed-el', ComputedEl as any);
@@ -196,7 +196,7 @@ describe('renderToString', () => {
     const out = renderToString(
       MyCounter as any,
       { count: 1 },
-      html(({ p }: any) => { p({ text: 'slot content' }); }),
+      build(({ p }: any) => { p({ text: 'slot content' }); }),
     );
     assert.equal(
       out,
@@ -208,7 +208,7 @@ describe('renderToString', () => {
     const out = renderToString(
       MyCounter as any,
       { count: 2 },
-      html(({ p, span }: any) => {
+      build(({ p, span }: any) => {
         p({ text: 'default' });
         span({ slot: 'footer', text: 'footer text' });
       }),
@@ -223,13 +223,13 @@ describe('renderToString', () => {
     const out = renderToString(
       MyLight as any,
       { label: 'hi' },
-      html(({ span }: any) => { span({ text: 'extra' }); }),
+      build(({ span }: any) => { span({ text: 'extra' }); }),
     );
     assert.equal(out, '<my-light label="hi"><p>hi</p><span>extra</span></my-light>');
   });
 
   test('slotContent can be defined once and reused', () => {
-    const slot = html(({ p }: any) => { p({ text: 'reused' }); });
+    const slot = build(({ p }: any) => { p({ text: 'reused' }); });
     const a = renderToString(MyCounter as any, { count: 1 }, slot);
     const b = renderToString(MyCounter as any, { count: 2 }, slot);
     assert.ok(a.endsWith('<p>reused</p></my-counter>'));

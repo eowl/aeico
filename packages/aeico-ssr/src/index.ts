@@ -4,12 +4,12 @@
  * All exports are safe to use in Node.js, Edge Runtime, or at build time (SSG/SSR).
  * No DOM API is required.
  *
- * @example Render an `html()` template to a string
+ * @example Render a `build()` template to a string
  * ```typescript
  * import { html } from 'aeico-view'
  * import { renderHtml } from 'aeico-ssr'
  *
- * const result = html(({ div, span }) => {
+ * const result = build(({ div, span }) => {
  *   div({ className: 'card' }, () => {
  *     span({ textContent: 'Hello SSR' })
  *   })

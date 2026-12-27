@@ -19,7 +19,7 @@ npm install aeico-localize
 ## Quick Start
 
 ```typescript
-import { AeicoElement, prop, html } from 'aeico';
+import { AeicoElement, prop, build } from 'aeico';
 import { watch } from 'aeico-element';
 
 class MyCounter extends AeicoElement {
@@ -31,7 +31,7 @@ class MyCounter extends AeicoElement {
   }
 
   override render() {
-    return html(({ button, span }) => {
+    return build(({ button, span }) => {
       button({ '@click': () => this.count++, textContent: '+' });
       span({ textContent: String(this.count) });
     });
@@ -57,5 +57,5 @@ console.log(t('save', 'Save')); // "保存"
 | Package | Description |
 |---|---|
 | [`aeico-element`](https://www.npmjs.com/package/aeico-element) | Reactive base classes and decorators |
-| [`aeico-view`](https://www.npmjs.com/package/aeico-view) | DOM rendering - `html()`, `render()`, `tags` |
+| [`aeico-view`](https://www.npmjs.com/package/aeico-view) | DOM rendering - `build()`, `render()`, `tags` |
 | [`aeico-localize`](https://www.npmjs.com/package/aeico-localize) | i18n - `t()`, `locale`, `localeRegistry` |

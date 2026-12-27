@@ -27,5 +27,5 @@ export type {
 
 export { prop, PROP_METADATA_KEY } from 'aeico-element';
 
-export { Reconciler, html, render, getReconciler, tags } from 'aeico-view';
+export { Reconciler, build, html, render, getReconciler, tags } from 'aeico-view';
 export type { TagProps, Renderable, Tags } from 'aeico-view';

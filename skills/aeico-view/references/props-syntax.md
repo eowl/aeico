@@ -1,6 +1,6 @@
 # aeico-view prop syntax reference
 
-All props are passed as a plain object to any tag helper inside an `html()` callback.
+All props are passed as a plain object to any tag helper inside an `build()` callback.
 
 ## `className`
 
@@ -112,7 +112,7 @@ ul(() => {
 Known SVG-only tags switch to the SVG namespace automatically.
 
 ```ts
-html(({ svg, circle, path, rect, line }) => {
+build(({ svg, circle, path, rect, line }) => {
   svg({ viewBox: '0 0 24 24', width: '24', height: '24' }, () => {
     circle({ cx: '12', cy: '12', r: '10', fill: 'currentColor' });
     path({ d: 'M5 12 L19 12', stroke: 'white', strokeWidth: '2' });
@@ -125,7 +125,7 @@ html(({ svg, circle, path, rect, line }) => {
 Tag names containing a hyphen are available as camelCase helpers; the runtime converts back to kebab-case.
 
 ```ts
-html(({ myCounter, uiButton, appHeader }) => {
+build(({ myCounter, uiButton, appHeader }) => {
   appHeader({ title: 'My App' });
   myCounter({ count: 5 });
   uiButton({ label: 'Submit', disabled: true });
